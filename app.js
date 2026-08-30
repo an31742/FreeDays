@@ -1,85 +1,65 @@
 // app.js
+// 本地优先启动流程：
+//   1. 先同步初始化本地存储（迁移旧数据 + 写入默认分类），不阻塞首屏渲染
+//   2. 异步登录，绝不全屏 loading 遮罩
+//   3. 登录成功后：状态存储置 online，立即后台同步（推脏数据 + 拉服务端变更）
+//   4. 关键修复：移除旧的 wx.removeStorageSync('transactions')——那会在每次登录时清空本地数据！
 const apiService = require('./utils/api.js');
+const storage = require('./services/storage.js');
+const sync = require('./services/sync.js');
+const statusStore = require('./utils/status.js');
 
 App({
   onLaunch() {
-    // 展示本地存储能力
-    const logs = wx.getStorageSync('logs') || []
-    logs.unshift(Date.now())
-    wx.setStorageSync('logs', logs)
+    // 保留模板的日志行为
+    try {
+      const logs = wx.getStorageSync('logs') || [];
+      logs.unshift(Date.now());
+      wx.setStorageSync('logs', logs.slice(0, 50));
+    } catch (e) {
+      // ignore
+    }
 
-    // 初始化记账本数据
-    this.initAccountingData();
+    // 本地优先：初始化本地存储（幂等，含旧数据迁移），不阻塞渲染
+    storage.init();
 
-    // 自动登录
+    // 异步登录 + 后台同步，绝不阻塞首屏
     this.autoLogin();
   },
 
-  // 自动登录
+  // 自动登录（异步，无遮罩）
   async autoLogin() {
     try {
-      wx.showLoading({
-        title: '登录中...',
-        mask: true
-      });
-
       const success = await apiService.autoLogin();
-
       if (success) {
-        console.log('Auto login successful');
         this.setOnlineStatus(true);
-        console.log('设置为在线模式');
-
-        wx.removeStorageSync('transactions');
-        console.log('已清空本地交易数据');
-
-        wx.showToast({
-          title: '登录成功',
-          icon: 'success',
-          duration: 2000
-        });
+        console.log('[app] 登录成功，开始后台同步');
+        // 登录后立即同步：推本地 pending + 拉服务端变更
+        sync.syncNow().catch(() => {});
       } else {
-        console.log('Auto login failed, using local mode');
         this.setOnlineStatus(false);
-        wx.showToast({
-          title: '当前为离线模式',
-          icon: 'none',
-          duration: 2000
-        });
+        console.log('[app] 离线模式，本地数据仍可正常使用');
       }
     } catch (error) {
-      console.error('Auto login error:', error);
+      console.warn('[app] autoLogin error:', error);
       this.setOnlineStatus(false);
-      wx.showToast({
-        title: '登录失败，使用离线模式',
-        icon: 'none',
-        duration: 2000
-      });
-    } finally {
-      wx.hideLoading();
     }
   },
 
-  // 同步本地数据到服务器
+  // 同步本地数据到服务器（兼容旧调用）
   async syncLocalDataToServer() {
-    // 禁用自动同步，避免重复数据
-    console.log('自动同步已禁用');
+    sync.syncNow().catch(() => {});
   },
 
-  // 初始化记账本数据
-  initAccountingData() {
-    // 不再创建示例数据，仅检查是否存在交易记录
-    const transactions = wx.getStorageSync('transactions');
-    if (!transactions) {
-      // 如果没有交易记录，初始化为空数组
-      wx.setStorageSync('transactions', []);
-    }
+  // 退出前台时清仓 pending 数据（不防抖）
+  onHide() {
+    sync.flush();
   },
 
   globalData: {
     userInfo: null,
-    isOnline: false,  // 是否在线模式
-    apiService: null  // API服务实例
+    isOnline: false, // 兼容旧页面 isOnlineMode() 判断；Phase 5 后页面改用本地优先 + status 订阅
+    apiService: null
   },
 
   // 获取API服务实例
@@ -90,22 +70,14 @@ App({
     return this.globalData.apiService;
   },
 
-  // 检查是否在线
+  // 检查是否在线（兼容旧页面；Phase 5 后页面不再依赖此判断）
   isOnlineMode() {
-    const hasToken = apiService.checkLoginStatus();
-    const isOnlineFlag = this.globalData.isOnline;
-
-    console.log('在线状态检查:', {
-      hasToken: hasToken,
-      isOnlineFlag: isOnlineFlag,
-      finalResult: hasToken && isOnlineFlag
-    });
-
-    return hasToken && isOnlineFlag;
+    return apiService.checkLoginStatus() && !!this.globalData.isOnline;
   },
 
-  // 设置在线状态
+  // 设置在线状态：同步到 globalData（旧页面）与 statusStore（新页面订阅）
   setOnlineStatus(status) {
-    this.globalData.isOnline = status;
+    this.globalData.isOnline = !!status;
+    statusStore.setOnline(!!status);
   }
-})
+});
