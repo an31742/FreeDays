@@ -1,3 +1,9 @@
 {
-  "usingComponents": {}
+  "navigationBarTitleText": "账单列表",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "bar-chart": "/components/bar-chart/bar-chart",
+    "transaction-item": "/components/transaction-item/transaction-item",
+    "empty-state": "/components/empty-state/empty-state"
+  }
 }

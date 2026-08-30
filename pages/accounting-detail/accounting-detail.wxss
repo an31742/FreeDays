@@ -1,6 +1,6 @@
 /* 页面容器 */
 .container {
-  background: linear-gradient(180deg, #667eea 0%, #764ba2 25%, #f8fafc 25%, #f1f5f9 100%);
+  background: linear-gradient(180deg, var(--primary) 0%, var(--primary-end) 25%, var(--bg-page) 25%, #f1f5f9 100%);
   min-height: 100vh;
   padding-bottom: 120rpx;
   position: relative;
@@ -13,7 +13,7 @@
   left: 0;
   right: 0;
   height: 400rpx;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--primary-grad);
   opacity: 0.95;
   z-index: 0;
 }
@@ -51,11 +51,11 @@
 }
 
 .type-item.active.expense {
-  background: linear-gradient(135deg, #ff6b6b, #ff4757);
+  background: var(--expense-grad);
 }
 
 .type-item.active.income {
-  background: linear-gradient(135deg, #2ecc71, #27ae60);
+  background: var(--income-grad);
 }
 
 .tab-hover {
@@ -63,7 +63,7 @@
   transform: scale(0.98);
 }
 
-/* 金额输入区域 - 强化质感 */
+/* 金额输入区域 - 强化质感（输入框样式封装在 amount-input 组件内） */
 .amount-section {
   background: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(20rpx);
@@ -75,36 +75,6 @@
   text-align: center;
   position: relative;
   z-index: 1;
-}
-
-.amount-input-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #f8fafc;
-  border-radius: 32rpx;
-  padding: 40rpx;
-  border: 3rpx solid #edf2f7;
-  transition: border-color 0.3s;
-}
-
-.amount-input-wrapper:focus-within {
-  border-color: #667eea;
-}
-
-.currency-symbol {
-  font-size: 80rpx;
-  font-weight: 800;
-  color: #2d3748;
-  margin-right: 15rpx;
-}
-
-.amount-input {
-  font-size: 80rpx;
-  font-weight: 800;
-  color: #1a202c;
-  height: 100rpx;
-  text-align: left;
 }
 
 /* 分类选择美化 */
@@ -130,7 +100,7 @@
   content: '';
   width: 8rpx;
   height: 32rpx;
-  background: #667eea;
+  background: var(--primary);
   border-radius: 4rpx;
 }
 
@@ -154,21 +124,9 @@
 }
 
 .category-item.selected {
-  background: #f0f4ff;
+  background: rgba(102, 126, 234, 0.1);
   transform: translateY(-5rpx);
   box-shadow: 0 8rpx 20rpx rgba(102, 126, 234, 0.15);
-}
-
-.category-icon {
-  width: 90rpx;
-  height: 90rpx;
-  border-radius: 30rpx;
-  margin-bottom: 15rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 44rpx;
-  box-shadow: 0 6rpx 15rpx rgba(0, 0, 0, 0.06);
 }
 
 .category-name {
@@ -198,7 +156,7 @@
 }
 
 .form-item:active {
-  border-color: #667eea;
+  border-color: var(--primary);
 }
 
 .form-label {
@@ -214,7 +172,7 @@
   align-items: center;
   gap: 12rpx;
   font-size: 30rpx;
-  color: #667eea;
+  color: var(--primary);
   font-weight: 600;
 }
 
@@ -274,11 +232,11 @@
 }
 
 .save-btn.expense {
-  background: linear-gradient(135deg, #ff6b6b 0%, #ff4757 100%);
+  background: var(--expense-grad);
 }
 
 .save-btn.income {
-  background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+  background: var(--income-grad);
 }
 
 .save-btn:active {
@@ -293,17 +251,17 @@
   border-radius: 50rpx;
   font-size: 34rpx;
   font-weight: 800;
-  color: #667eea;
+  color: var(--primary);
   letter-spacing: 8rpx;
   background: white;
-  border: 3rpx solid #667eea;
+  border: 3rpx solid var(--primary);
   box-shadow: 0 10rpx 25rpx rgba(102, 126, 234, 0.12);
   transition: all 0.3s;
 }
 
 .edit-btn:active {
   transform: scale(0.96);
-  background: #f0f4ff;
+  background: rgba(102, 126, 234, 0.1);
 }
 
 .delete-btn {
@@ -313,10 +271,10 @@
   border-radius: 50rpx;
   font-size: 30rpx;
   font-weight: 700;
-  color: #ff4757;
+  color: var(--expense-deep);
   letter-spacing: 4rpx;
   background: white;
-  border: 2rpx solid #ff4757;
+  border: 2rpx solid var(--expense-deep);
   margin-top: 24rpx;
   box-shadow: 0 8rpx 20rpx rgba(255, 71, 87, 0.08);
   transition: all 0.3s;
@@ -324,10 +282,10 @@
 
 .delete-btn:active {
   transform: scale(0.96);
-  background: #fff5f5;
+  background: rgba(255, 71, 87, 0.08);
 }
 
 .category-item:active {
   transform: scale(0.9);
-  background: #f0f4ff;
+  background: rgba(102, 126, 234, 0.1);
 }

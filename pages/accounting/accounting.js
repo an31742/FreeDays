@@ -1,6 +1,8 @@
 // pages/accounting/accounting.js
-const { transactionAPI, statisticsAPI } = require('../../api/transaction.js');
-const app = getApp();
+// 本地优先记账首页：先渲染本地数据（首屏永不空白），联网后台同步刷新；订阅在线状态。
+const storage = require('../../services/storage.js');
+const sync = require('../../services/sync.js');
+const statusStore = require('../../utils/status.js');
 
 Page({
   data: {
@@ -21,12 +23,8 @@ Page({
     // 是否显示查询面板
     showQueryPanel: false,
     // 当月收支统计
-    monthlyStats: {
-      income: 0,
-      expense: 0,
-      balance: 0
-    },
-    // 最近交易记录
+    monthlyStats: { income: '0.00', expense: '0.00', balance: '0.00' },
+    // 最近交易记录（已装饰，供 transaction-item 组件）
     recentTransactions: [],
     expenseCategories: [],
     incomeCategories: []
@@ -47,158 +45,108 @@ Page({
     });
 
     this.loadCategories();
-    this.loadMonthlyStats();
-    this.loadRecentTransactions();
-  },
-
-  async loadCategories() {
-    try {
-      const { categoriesAPI } = require('../../api/transaction.js');
-      const categories = await categoriesAPI.getAll();
-      this.setData({
-        incomeCategories: categories.income || [],
-        expenseCategories: categories.expense || []
-      });
-    } catch (error) {
-      console.error('Failed to load categories:', error);
-      wx.showToast({ title: '分类加载失败', icon: 'none' });
-    }
+    this.refreshData();
   },
 
   onShow() {
-    // 每次显示页面时刷新数据
+    // 本地优先：每次显示先读本地，再触发后台同步
+    this.refreshData();
+    sync.sync();
+    // 订阅在线状态：登录/同步完成后收到通知再刷新一次
+    if (!this._unsubStatus) {
+      this._unsubStatus = statusStore.subscribe(() => {
+        this.refreshData();
+        sync.syncNow();
+      });
+    }
+  },
+
+  onHide() {
+    if (this._unsubStatus) {
+      this._unsubStatus();
+      this._unsubStatus = null;
+    }
+  },
+
+  onUnload() {
+    if (this._unsubStatus) {
+      this._unsubStatus();
+      this._unsubStatus = null;
+    }
+  },
+
+  refreshData() {
     this.loadMonthlyStats();
     this.loadRecentTransactions();
+  },
+
+  // 分类：读本地缓存（由同步引擎在 pull 时更新）
+  loadCategories() {
+    const cats = storage.getCategories();
+    this.setData({
+      incomeCategories: cats.filter((c) => c.type === 'income'),
+      expenseCategories: cats.filter((c) => c.type === 'expense')
+    });
+  },
+
+  // 月度统计：本地计算
+  loadMonthlyStats() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth() + 1;
+    const prefix = `${year}-${String(month).padStart(2, '0')}`;
+    const stats = storage.getStats({
+      startDate: `${prefix}-01`,
+      endDate: `${prefix}-31`
+    });
+    this.setData({
+      currentMonth: month,
+      currentYear: year,
+      monthlyStats: {
+        income: stats.income.toFixed(2),
+        expense: stats.expense.toFixed(2),
+        balance: stats.balance.toFixed(2)
+      }
+    });
+  },
+
+  // 最近交易：本地读取，装饰分类信息
+  loadRecentTransactions() {
+    const catMap = storage.getCategoryMap();
+    const recent = storage.list().slice(0, 10).map((t) => {
+      const cat = catMap[t.categoryId] || { name: '其他', icon: '📝', color: '#C0C0C0' };
+      return {
+        id: t.id,
+        type: t.type,
+        amount: t.amount.toFixed(2),
+        categoryName: cat.name,
+        categoryIcon: cat.icon,
+        categoryColor: cat.color,
+        displayTitle: t.note || cat.name,
+        displayDate: this.formatDate(t.date),
+        category: cat
+      };
+    });
+    this.setData({ recentTransactions: recent });
   },
 
   // 切换标签页
   switchTab(e) {
     const tabIndex = parseInt(e.currentTarget.dataset.index);
-    if (isNaN(tabIndex) || tabIndex < 0 || tabIndex > 1) {
-      console.error('Invalid tab index:', tabIndex);
-      return;
-    }
-
-    console.log('Switching to tab:', tabIndex);
-    console.log('Income categories:', this.data.incomeCategories);
-    console.log('Expense categories:', this.data.expenseCategories);
-
-    this.setData({
-      activeTab: tabIndex
-    });
-  },
-
-  // 加载月度统计
-  async loadMonthlyStats() {
-    const currentMonth = new Date().getMonth() + 1;
-    const currentYear = new Date().getFullYear();
-
-    try {
-      // 尝试使用API获取数据
-      if (app.isOnlineMode()) {
-        const stats = await statisticsAPI.getMonthly(currentYear, currentMonth);
-
-        this.setData({
-          currentMonth: currentMonth,
-          currentYear: currentYear,
-          monthlyStats: {
-            income: stats.summary.income.toFixed(2),
-            expense: stats.summary.expense.toFixed(2),
-            balance: stats.summary.balance.toFixed(2)
-          }
-        });
-
-        console.log('Monthly stats loaded from API:', stats);
-        return;
-      }
-    } catch (error) {
-      console.error('Failed to load monthly stats from API:', error);
-      this.loadMonthlyStatsFromLocal(currentYear, currentMonth);
-    }
-  },
-
-  // 从本地加载月度统计
-  loadMonthlyStatsFromLocal(currentYear, currentMonth) {
-    this.setData({
-      currentMonth: currentMonth,
-      currentYear: currentYear,
-      monthlyStats: {
-        income: '0.00',
-        expense: '0.00',
-        balance: '0.00'
-      }
-    });
-    console.log('暂无数据');
-  },
-
-  // 加载最近交易记录
-  async loadRecentTransactions() {
-    try {
-      // 尝试使用API获取数据
-      if (app.isOnlineMode()) {
-        const result = await transactionAPI.getList({
-          page: 1,
-          pageSize: 10
-        });
-
-        // 处理API返回的数据
-        const recentTransactions = result.list.map(transaction => {
-          const categoryInfo = transaction.category || this.getCategoryInfo(transaction.type, transaction.categoryId);
-          const formattedDate = this.formatDate(transaction.date);
-
-          return {
-            ...transaction,
-            amount: parseFloat(transaction.amount).toFixed(2),
-            categoryName: categoryInfo.name,
-            categoryIcon: categoryInfo.icon,
-            categoryColor: categoryInfo.color,
-            displayTitle: transaction.note || categoryInfo.name,
-            displayDate: formattedDate
-          };
-        });
-
-        this.setData({
-          recentTransactions: recentTransactions
-        });
-
-        console.log('Recent transactions loaded from API:', result);
-        return;
-      }
-    } catch (error) {
-      console.error('Failed to load recent transactions from API:', error);
-      this.setData({ recentTransactions: [] });
-      wx.showToast({ title: '暂无数据', icon: 'none' });
-    }
-  },
-
-  // 从本地加载最近交易记录
-  loadRecentTransactionsFromLocal() {
-    this.setData({
-      recentTransactions: []
-    });
-    console.log('暂无数据');
+    if (isNaN(tabIndex) || tabIndex < 0 || tabIndex > 1) return;
+    this.setData({ activeTab: tabIndex });
   },
 
   // 快速记账
   quickAdd(e) {
     const { type, categoryId } = e.currentTarget.dataset;
-    if (!type || !categoryId) {
-      console.error('Missing required data for quickAdd');
-      return;
-    }
-
+    if (!type || !categoryId) return;
     const categories = type === 'income' ? this.data.incomeCategories : this.data.expenseCategories;
-    const category = categories.find(cat => cat.id === categoryId);
-
+    const category = categories.find((cat) => cat.id === categoryId);
     if (!category) {
-      console.error('Category not found:', categoryId);
-      wx.showToast({
-        title: '分类不存在',
-        icon: 'none'
-      });
+      wx.showToast({ title: '分类不存在', icon: 'none' });
       return;
     }
-
     wx.navigateTo({
       url: `/pages/accounting-detail/accounting-detail?type=${type}&categoryId=${categoryId}&categoryName=${encodeURIComponent(category.name)}&categoryIcon=${encodeURIComponent(category.icon)}&categoryColor=${encodeURIComponent(category.color)}`
     });
@@ -206,112 +154,72 @@ Page({
 
   // 添加新记录
   addTransaction() {
-    wx.navigateTo({
-      url: '/pages/accounting-detail/accounting-detail'
-    });
+    wx.navigateTo({ url: '/pages/accounting-detail/accounting-detail' });
   },
 
-  // 查看交易详情
+  // 查看交易详情（transaction-item 组件上抛）
   viewTransaction(e) {
-    const transactionId = e.currentTarget.dataset.id;
-    if (!transactionId) {
-      console.error('Missing transaction ID');
-      return;
-    }
-
+    const transactionId = e.detail && e.detail.id;
+    if (!transactionId) return;
     wx.navigateTo({
       url: `/pages/accounting-detail/accounting-detail?id=${transactionId}&mode=view`
     });
   },
 
-  // 格式化金额显示
-  formatAmount(amount) {
-    return amount.toFixed(2);
-  },
-
   // 格式化日期显示
   formatDate(dateString) {
-    if (!dateString) {
-      return '未知日期';
-    }
-
+    if (!dateString) return '未知日期';
     try {
       const date = new Date(dateString);
-      if (isNaN(date.getTime())) {
-        return '无效日期';
-      }
-
+      if (isNaN(date.getTime())) return '无效日期';
       const today = new Date();
       const yesterday = new Date(today);
       yesterday.setDate(yesterday.getDate() - 1);
-
-      if (date.toDateString() === today.toDateString()) {
-        return '今天';
-      } else if (date.toDateString() === yesterday.toDateString()) {
-        return '昨天';
-      } else {
-        return `${date.getMonth() + 1}月${date.getDate()}日`;
-      }
-    } catch (error) {
-      console.error('Date formatting error:', error);
+      if (date.toDateString() === today.toDateString()) return '今天';
+      if (date.toDateString() === yesterday.toDateString()) return '昨天';
+      return `${date.getMonth() + 1}月${date.getDate()}日`;
+    } catch (e) {
       return '日期错误';
     }
   },
 
-  // 获取分类信息
-  getCategoryInfo(type, categoryId) {
-    const categories = type === 'income' ? this.data.incomeCategories : this.data.expenseCategories;
-    return categories.find(cat => cat.id === categoryId) || { name: '其他', icon: '📝', color: '#C0C0C0' };
-  },
-
-  // 下拉刷新
+  // 下拉刷新：先同步再刷新
   onPullDownRefresh() {
-    this.loadMonthlyStats();
-    this.loadRecentTransactions();
-    wx.stopPullDownRefresh();
+    sync.syncNow().then(() => {
+      this.refreshData();
+      wx.stopPullDownRefresh();
+    });
   },
 
   // 查看所有交易
   viewAllTransactions() {
-    wx.navigateTo({
-      url: '/pages/transaction-list/transaction-list'
-    });
+    wx.navigateTo({ url: '/pages/transaction-list/transaction-list' });
   },
 
   // 切换查询模式
   switchQueryMode(e) {
     const mode = e.currentTarget.dataset.mode;
-    this.setData({
-      queryMode: mode
-    });
+    this.setData({ queryMode: mode });
   },
 
   // 显示/隐藏查询面板
   toggleQueryPanel() {
-    this.setData({
-      showQueryPanel: !this.data.showQueryPanel
-    });
+    this.setData({ showQueryPanel: !this.data.showQueryPanel });
   },
 
   // 选择日期
   onDateChange(e) {
-    this.setData({
-      selectedDate: e.detail.value
-    });
+    this.setData({ selectedDate: e.detail.value });
   },
 
   // 选择月份
   onMonthChange(e) {
-    this.setData({
-      selectedMonth: e.detail.value
-    });
+    this.setData({ selectedMonth: e.detail.value });
   },
 
   // 选择年份
   onYearChange(e) {
-    this.setData({
-      selectedYear: e.detail.value
-    });
+    this.setData({ selectedYear: e.detail.value });
   },
 
   // 执行查询
@@ -319,7 +227,6 @@ Page({
     const { queryMode, selectedDate, selectedMonth, selectedYear } = this.data;
     let queryParam = '';
     let chartType = '';
-
     switch (queryMode) {
       case 'day':
         queryParam = selectedDate;
@@ -333,17 +240,10 @@ Page({
         chartType = 'year';
         break;
     }
-
-    // 跳转到查询结果页面
-    const url = `/pages/query-result/query-result?mode=${queryMode}&date=${queryParam}&chart=${chartType}`;
     wx.navigateTo({
-      url: url
+      url: `/pages/query-result/query-result?mode=${queryMode}&date=${queryParam}&chart=${chartType}`
     });
-
-    // 隐藏查询面板
-    this.setData({
-      showQueryPanel: false
-    });
+    this.setData({ showQueryPanel: false });
   },
 
   // 格式化日期为选择器格式

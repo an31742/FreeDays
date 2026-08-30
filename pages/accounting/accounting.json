@@ -1,5 +1,11 @@
 {
   "navigationBarTitleText": "记账本",
   "enablePullDownRefresh": true,
-  "backgroundTextStyle": "dark"
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "stats-card": "/components/stats-card/stats-card",
+    "category-icon": "/components/category-icon/category-icon",
+    "transaction-item": "/components/transaction-item/transaction-item",
+    "empty-state": "/components/empty-state/empty-state"
+  }
 }

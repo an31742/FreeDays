@@ -1,0 +1,13 @@
+<view class="amount-input-wrapper">
+  <text class="currency-symbol">￥</text>
+  <input class="amount-input"
+         type="digit"
+         value="{{current}}"
+         placeholder="0.00"
+         placeholder-class="amount-placeholder"
+         disabled="{{disabled}}"
+         maxlength="10"
+         confirm-type="done"
+         bindinput="onInput"
+         bindblur="onBlur" />
+</view>

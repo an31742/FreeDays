@@ -1,5 +1,9 @@
 {
   "navigationBarTitleText": "记账",
   "navigationBarBackgroundColor": "#ffffff",
-  "navigationBarTextStyle": "black"
+  "navigationBarTextStyle": "black",
+  "usingComponents": {
+    "amount-input": "/components/amount-input/amount-input",
+    "category-icon": "/components/category-icon/category-icon"
+  }
 }

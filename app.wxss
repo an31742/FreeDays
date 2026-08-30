@@ -1,4 +1,42 @@
-/**app.wxss**/
+/**app.wxss 设计令牌（共享 CSS 变量）+ 通用类**/
+page {
+  /* 品牌色 */
+  --primary: #667eea;
+  --primary-end: #764ba2;
+  /* 收支色 */
+  --income: #2ecc71;
+  --income-deep: #27ae60;
+  --expense: #ff6b6b;
+  --expense-deep: #ff4757;
+  /* 渐变 */
+  --primary-grad: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --income-grad: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+  --expense-grad: linear-gradient(135deg, #ff6b6b 0%, #ff4757 100%);
+  /* 文本 */
+  --text-main: #1e293b;
+  --text-sub: #4a5568;
+  --text-muted: #94a3b8;
+  /* 背景 / 卡片 */
+  --bg-page: #f8fafc;
+  --bg-card: #ffffff;
+  --radius-card: 40rpx;
+  --shadow-card: 0 10rpx 30rpx rgba(0, 0, 0, 0.05);
+
+  background: var(--bg-page);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  font-size: 28rpx;
+}
+
+/* 通用卡片 */
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* 保留原容器规则（pages/index 覆盖它），勿删 */
 .container {
   height: 100%;
   display: flex;
@@ -7,4 +45,4 @@
   justify-content: space-between;
   padding: 200rpx 0;
   box-sizing: border-box;
-} 
+}

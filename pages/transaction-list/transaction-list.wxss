@@ -11,7 +11,7 @@
   left: 0;
   right: 0;
   height: 450rpx;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--primary-grad);
   z-index: 0;
 }
 
@@ -65,7 +65,7 @@
 
 .mode-btn.active {
   background: white;
-  color: #667eea;
+  color: var(--primary);
   font-weight: 700;
 }
 
@@ -95,8 +95,8 @@
   font-weight: 800;
 }
 
-.stat-value.expense { color: #ff6b6b; }
-.stat-value.income { color: #2ecc71; }
+.stat-value.expense { color: var(--expense); }
+.stat-value.income { color: var(--income); }
 .stat-value.balance { color: #ffffff; }
 
 /* 柱状图部分 */
@@ -123,76 +123,10 @@
   content: '';
   width: 8rpx;
   height: 32rpx;
-  background: #667eea;
+  background: var(--primary);
   border-radius: 4rpx;
   margin-right: 16rpx;
 }
-
-.chart-scroll {
-  width: 100%;
-  white-space: nowrap;
-}
-
-.bar-chart {
-  display: flex;
-  align-items: flex-end;
-  height: 220rpx;
-  padding: 20rpx 0;
-}
-
-.bar-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 80rpx;
-  margin-right: 20rpx;
-}
-
-.bar-group {
-  display: flex;
-  align-items: flex-end;
-  gap: 4rpx;
-  height: 150rpx;
-}
-
-.bar {
-  width: 16rpx;
-  border-radius: 8rpx 8rpx 0 0;
-  transition: height 0.6s ease;
-}
-
-.bar.income { background: #2ecc71; }
-.bar.expense { background: #ff6b6b; }
-
-.bar-label {
-  font-size: 22rpx;
-  color: #94a3b8;
-  margin-top: 16rpx;
-}
-
-.chart-legend {
-  display: flex;
-  justify-content: center;
-  gap: 40rpx;
-  margin-top: 20rpx;
-}
-
-.legend-item {
-  display: flex;
-  align-items: center;
-  font-size: 22rpx;
-  color: #64748b;
-  gap: 8rpx;
-}
-
-.dot {
-  width: 12rpx;
-  height: 12rpx;
-  border-radius: 50%;
-}
-
-.dot.income { background: #2ecc71; }
-.dot.expense { background: #ff6b6b; }
 
 /* 排行榜部分 */
 .rank-section {
@@ -251,7 +185,7 @@
   transition: width 0.8s ease;
 }
 
-/* 明细列表 */
+/* 明细列表（列表项样式封装在 transaction-item / empty-state 组件内） */
 .detail-section {
   margin: 30rpx;
   background: white;
@@ -260,72 +194,9 @@
   box-shadow: 0 10rpx 30rpx rgba(0, 0, 0, 0.05);
 }
 
-.transaction-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 30rpx 0;
-  border-bottom: 1rpx solid #f1f5f9;
-}
-
-.transaction-item:last-child {
-  border-bottom: none;
-}
-
-.item-left {
-  display: flex;
-  align-items: center;
-  gap: 24rpx;
-}
-
-.category-icon {
-  width: 72rpx;
-  height: 72rpx;
-  border-radius: 20rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 36rpx;
-}
-
-.item-info {
-  display: flex;
-  flex-direction: column;
-}
-
-.item-title {
-  font-size: 28rpx;
-  font-weight: 700;
-  color: #1e293b;
-}
-
-.item-date {
-  font-size: 22rpx;
-  color: #94a3b8;
-  margin-top: 4rpx;
-}
-
-.item-amount {
-  font-size: 30rpx;
-  font-weight: 800;
-}
-
-.item-amount.income { color: #2ecc71; }
-.item-amount.expense { color: #ff6b6b; }
-
 .load-more {
   text-align: center;
   padding: 30rpx 0;
   font-size: 24rpx;
-  color: #94a3b8;
-}
-
-.empty-state {
-  text-align: center;
-  padding: 40rpx 0;
-}
-
-.empty-text {
-  font-size: 26rpx;
   color: #94a3b8;
 }

@@ -11,18 +11,13 @@
     </view>
   </view>
 
-  <!-- 金额输入 -->
+  <!-- 金额输入（amount-input 组件内置 ￥ + 实时校验，修复旧版无 value 绑定的死输入 bug） -->
   <view class="amount-section">
-    <view class="amount-input-wrapper">
-      <text class="currency-symbol">￥</text>
-      <input class="amount-input"
-             type="number"
-             placeholder="0.00"
-             bindblur="onAmountBlur"
-             disabled="{{mode === 'view'}}"
-             maxlength="10"
-             confirm-type="done" />
-    </view>
+    <amount-input class="amount-box"
+                  value="{{amount}}"
+                  disabled="{{mode === 'view'}}"
+                  bind:input="onAmountInput"
+                  bind:blur="onAmountBlur" />
   </view>
 
   <!-- 分类选择 -->
@@ -31,31 +26,14 @@
       <text>选择分类</text>
     </view>
     <view class="categories-grid">
-      <block wx:if="{{type === 'expense'}}">
-        <view class="category-item {{selectedCategory && selectedCategory.id === item.id ? 'selected' : ''}}"
-              wx:for="{{expenseCategories}}"
-              wx:key="id"
-              data-id="{{item.id}}"
-              bindtap="selectCategory">
-          <view class="category-icon" style="background-color: {{item.color}}">
-            <text class="icon-emoji">{{item.icon}}</text>
-          </view>
-          <text class="category-name">{{item.name}}</text>
-        </view>
-      </block>
-
-      <block wx:if="{{type === 'income'}}">
-        <view class="category-item {{selectedCategory && selectedCategory.id === item.id ? 'selected' : ''}}"
-              wx:for="{{incomeCategories}}"
-              wx:key="id"
-              data-id="{{item.id}}"
-              bindtap="selectCategory">
-          <view class="category-icon" style="background-color: {{item.color}}">
-            <text class="icon-emoji">{{item.icon}}</text>
-          </view>
-          <text class="category-name">{{item.name}}</text>
-        </view>
-      </block>
+      <view class="category-item {{selectedCategory && selectedCategory.id === item.id ? 'selected' : ''}}"
+            wx:for="{{type === 'expense' ? expenseCategories : incomeCategories}}"
+            wx:key="id"
+            data-id="{{item.id}}"
+            bindtap="selectCategory">
+        <category-icon category="{{item}}" />
+        <text class="category-name">{{item.name}}</text>
+      </view>
     </view>
   </view>
 

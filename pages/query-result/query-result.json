@@ -1,5 +1,12 @@
 {
   "navigationBarTitleText": "查询结果",
   "enablePullDownRefresh": false,
-  "backgroundColor": "#f8fafc"
+  "backgroundColor": "#f8fafc",
+  "usingComponents": {
+    "stats-card": "/components/stats-card/stats-card",
+    "category-icon": "/components/category-icon/category-icon",
+    "bar-chart": "/components/bar-chart/bar-chart",
+    "transaction-item": "/components/transaction-item/transaction-item",
+    "empty-state": "/components/empty-state/empty-state"
+  }
 }

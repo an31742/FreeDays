@@ -1,0 +1,41 @@
+.stats-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+
+.stats-item {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 28rpx;
+  padding: 30rpx 10rpx;
+  text-align: center;
+  box-shadow: 0 8rpx 24rpx rgba(102, 126, 234, 0.12);
+}
+
+.stats-label {
+  font-size: 24rpx;
+  color: #718096;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.stats-amount {
+  font-size: 36rpx;
+  font-weight: 800;
+  display: block;
+  color: #2d3748;
+}
+
+.stats-item.income .stats-amount {
+  color: #38a169;
+}
+
+.stats-item.expense .stats-amount {
+  color: #e53e3e;
+}
+
+.stats-item.balance .stats-amount {
+  color: #667eea;
+}

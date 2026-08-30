@@ -1,0 +1,33 @@
+.amount-input-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+  border-radius: 32rpx;
+  padding: 40rpx;
+  border: 3rpx solid #edf2f7;
+  transition: border-color 0.3s;
+}
+
+.amount-input-wrapper:focus-within {
+  border-color: #667eea;
+}
+
+.currency-symbol {
+  font-size: 80rpx;
+  font-weight: 800;
+  color: #2d3748;
+  margin-right: 15rpx;
+}
+
+.amount-input {
+  font-size: 80rpx;
+  font-weight: 800;
+  color: #1a202c;
+  height: 100rpx;
+  text-align: left;
+}
+
+.amount-placeholder {
+  color: #cbd5e0;
+}

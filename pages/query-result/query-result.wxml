@@ -9,74 +9,39 @@
     </view>
   </view>
 
-  <!-- 统计卡片 -->
+  <!-- 统计卡片（stats-card 组件） -->
   <view class="stats-section">
-    <view class="stats-card">
-      <view class="stats-item income">
-        <text class="stats-label">收入</text>
-        <text class="stats-amount">+{{stats.income}}</text>
-      </view>
-      <view class="stats-item expense">
-        <text class="stats-label">支出</text>
-        <text class="stats-amount">-{{stats.expense}}</text>
-      </view>
-      <view class="stats-item balance">
-        <text class="stats-label">结余</text>
-        <text class="stats-amount {{stats.balance >= 0 ? 'positive' : 'negative'}}">
-          {{stats.balance >= 0 ? '+' : ''}}{{stats.balance}}
-        </text>
-      </view>
-    </view>
+    <stats-card income="{{stats.income}}"
+                expense="{{stats.expense}}"
+                balance="{{stats.balance}}" />
   </view>
 
   <!-- 图表展示 -->
   <view class="chart-section" wx:if="{{showChart}}">
     <view class="chart-header">
-      <text class="chart-title">
-        {{queryMode === 'month' ? '分类统计' : '月度趋势'}}
-      </text>
+      <text class="chart-title">{{queryMode === 'month' ? '分类统计' : '月度趋势'}}</text>
     </view>
 
-    <!-- 月度分类图表 -->
+    <!-- 月度分类图表（横向占比条） -->
     <view class="category-chart" wx:if="{{queryMode === 'month'}}">
-      <block wx:for="{{chartData.categories}}" wx:key="name">
-        <view class="chart-item">
-          <view class="chart-item-left">
-            <text class="chart-icon" style="background-color: {{item.color}}">{{item.icon}}</text>
-            <text class="chart-name">{{item.name}}</text>
-          </view>
-          <view class="chart-item-right">
-            <view class="chart-bar">
-              <view class="chart-bar-fill"
-                    style="width: {{item.percentage}}%; background-color: {{item.color}}"></view>
-            </view>
-            <text class="chart-amount">{{item.amount}}</text>
-          </view>
+      <view class="chart-item" wx:for="{{categoryStats}}" wx:key="name">
+        <view class="chart-item-left">
+          <category-icon category="{{item}}" size="sm" />
+          <text class="chart-name">{{item.name}}</text>
         </view>
-      </block>
+        <view class="chart-item-right">
+          <view class="chart-bar">
+            <view class="chart-bar-fill" style="width: {{item.percentage}}%; background-color: {{item.color}}"></view>
+          </view>
+          <text class="chart-amount">{{item.amount}}</text>
+        </view>
+      </view>
+      <empty-state wx:if="{{categoryStats.length === 0}}" icon="📊" text="该时间段暂无支出记录" />
     </view>
 
-    <!-- 年度趋势图表 -->
+    <!-- 年度趋势图表（bar-chart 组件，自带滚动+图例） -->
     <view class="trend-chart" wx:if="{{queryMode === 'year'}}">
-      <block wx:for="{{chartData.categories}}" wx:key="name">
-        <view class="trend-item">
-          <text class="trend-month">{{item.name}}</text>
-          <view class="trend-bars">
-            <view class="trend-bar income">
-              <view class="trend-bar-fill"
-                    style="height: {{item.incomeHeight}}%; background-color: #52C41A"></view>
-            </view>
-            <view class="trend-bar expense">
-              <view class="trend-bar-fill"
-                    style="height: {{item.expenseHeight}}%; background-color: #FF6B6B"></view>
-            </view>
-          </view>
-          <view class="trend-amounts">
-            <text class="trend-income">+{{item.income}}</text>
-            <text class="trend-expense">-{{item.expense}}</text>
-          </view>
-        </view>
-      </block>
+      <bar-chart data="{{monthlyTrend}}" maxHeight="150" />
     </view>
   </view>
 
@@ -85,39 +50,13 @@
     <view class="section-header">
       <text class="section-title">交易明细</text>
     </view>
-
-    <view class="transaction-list">
-      <block wx:if="{{transactions.length > 0}}">
-        <view class="transaction-item"
-              wx:for="{{transactions}}"
-              wx:key="id"
-              data-id="{{item.id}}"
-              bindtap="viewTransaction">
-          <view class="transaction-left">
-            <view class="transaction-category">
-              <text class="category-icon-small"
-                    style="background-color: {{item.categoryColor}}">
-                {{item.categoryIcon}}
-              </text>
-              <view class="transaction-info">
-                <text class="transaction-title">{{item.displayTitle}}</text>
-                <text class="transaction-time">{{item.displayDate}}</text>
-              </view>
-            </view>
-          </view>
-          <view class="transaction-right">
-            <text class="transaction-amount {{item.type === 'income' ? 'income' : 'expense'}}">
-              {{item.type === 'income' ? '+' : '-'}}{{item.amount}}
-            </text>
-          </view>
-        </view>
-      </block>
-
-      <view wx:if="{{transactions.length === 0}}" class="empty-state">
-        <text class="empty-icon">📊</text>
-        <text class="empty-text">该时间段暂无交易记录</text>
-        <text class="empty-hint">返回记账本开始记录吧</text>
-      </view>
+    <view class="transaction-list" wx:if="{{transactions.length > 0}}">
+      <transaction-item wx:for="{{transactions}}"
+                        wx:key="id"
+                        transaction="{{item}}"
+                        category="{{item.category}}"
+                        bind:itemtap="viewTransaction" />
     </view>
+    <empty-state wx:else icon="📝" text="该时间段暂无交易记录" hint="返回记账本开始记录吧" />
   </view>
 </view>

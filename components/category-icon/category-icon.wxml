@@ -1,0 +1,3 @@
+<view class="category-icon {{size}}" style="background-color: {{display.color}}">
+  <text class="icon-emoji">{{display.icon}}</text>
+</view>

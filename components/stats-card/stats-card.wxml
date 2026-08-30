@@ -1,0 +1,14 @@
+<view class="stats-card">
+  <view class="stats-item income">
+    <text class="stats-label">收入</text>
+    <text class="stats-amount">+{{income}}</text>
+  </view>
+  <view class="stats-item expense">
+    <text class="stats-label">支出</text>
+    <text class="stats-amount">-{{expense}}</text>
+  </view>
+  <view class="stats-item balance">
+    <text class="stats-label">结余</text>
+    <text class="stats-amount {{balanceClass}}">{{balance >= 0 ? '+' : ''}}{{balance}}</text>
+  </view>
+</view>

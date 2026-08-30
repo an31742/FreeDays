@@ -1,0 +1,28 @@
+.category-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6rpx 15rpx rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
+}
+
+.category-icon.md {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 32rpx;
+}
+
+.category-icon.sm {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 20rpx;
+}
+
+.icon-emoji {
+  font-size: 40rpx;
+  line-height: 1;
+}
+
+.category-icon.md .icon-emoji {
+  font-size: 48rpx;
+}

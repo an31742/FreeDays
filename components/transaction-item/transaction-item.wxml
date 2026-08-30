@@ -1,0 +1,14 @@
+<view class="transaction-item" hover-class="item-hover" bindtap="onTap">
+  <view class="transaction-left">
+    <category-icon category="{{category}}" size="sm" />
+    <view class="transaction-info">
+      <text class="transaction-title">{{displayTitle}}</text>
+      <text class="transaction-time">{{displayDate}}</text>
+    </view>
+  </view>
+  <view class="transaction-right">
+    <text class="transaction-amount {{isIncome ? 'income' : 'expense'}}">
+      {{isIncome ? '+' : '-'}}{{displayAmount}}
+    </text>
+  </view>
+</view>
