@@ -73,10 +73,6 @@ module.exports = {
 
     // 数据同步（本地优先）
     syncPush: '/sync/push',
-    syncPull: '/sync/pull',
-
-    // 旧同步接口（已废弃，切换到本地优先后不再使用）
-    syncTransactions: '/sync/transactions',
-    syncIncremental: '/sync/incremental'
+    syncPull: '/sync/pull'
   }
 };
