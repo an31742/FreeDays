@@ -1,0 +1,17 @@
+.tool-card {
+  width: 100%;
+  text-align: center;
+  color: #fff;
+}
+
+.tool-icon {
+  font-size: 56rpx;
+  line-height: 1;
+}
+
+.tool-name {
+  font-size: 26rpx;
+  margin-top: 12rpx;
+  font-weight: 600;
+  opacity: 0.95;
+}

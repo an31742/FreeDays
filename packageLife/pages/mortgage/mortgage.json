@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "房贷计算器",
+  "usingComponents": {
+    "empty-state": "/components/empty-state/empty-state"
+  }
+}

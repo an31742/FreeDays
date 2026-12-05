@@ -1,0 +1,51 @@
+<view class="page">
+  <view class="section">
+    <view class="form-item">
+      <text class="label">计算模式</text>
+      <picker mode="selector" range="{{modeList}}" value="{{mode}}" bindchange="onModeChange">
+        <view class="picker">{{modeList[mode]}}</view>
+      </picker>
+    </view>
+
+    <block wx:if="{{mode === 0}}">
+      <view class="form-item">
+        <text class="label">起始日期</text>
+        <picker mode="date" value="{{startDate}}" bindchange="onStartChange">
+          <view class="picker">{{startDate}}</view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <text class="label">结束日期</text>
+        <picker mode="date" value="{{endDate}}" bindchange="onEndChange">
+          <view class="picker">{{endDate}}</view>
+        </picker>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="form-item">
+        <text class="label">目标日期</text>
+        <picker mode="date" value="{{targetDate}}" bindchange="onTargetChange">
+          <view class="picker">{{targetDate}}</view>
+        </picker>
+      </view>
+      <view class="hint">从今天到目标日期</view>
+    </block>
+
+    <button class="btn-primary" bindtap="calculate">计算</button>
+  </view>
+
+  <block wx:if="{{result}}">
+    <view class="section result">
+      <view class="big">{{result.isFuture ? '还有' : '已过'}} {{result.days < 0 ? -result.days : result.days}} 天</view>
+      <view class="result-row">
+        <text class="r-label">相差月数</text>
+        <text class="r-value">{{result.totalMonths}} 个月 {{result.remainDays}} 天</text>
+      </view>
+      <view class="result-row">
+        <text class="r-label">相差年数</text>
+        <text class="r-value">{{result.years}} 年 {{result.months}} 个月 {{result.remainDays}} 天</text>
+      </view>
+    </view>
+  </block>
+</view>

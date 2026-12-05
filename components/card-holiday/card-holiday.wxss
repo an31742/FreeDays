@@ -1,0 +1,28 @@
+.holiday-card {
+  text-align: center;
+  color: #fff;
+  width: 100%;
+}
+
+.holiday-days {
+  font-size: 64rpx;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.holiday-label {
+  font-size: 22rpx;
+  opacity: 0.85;
+  margin-top: 4rpx;
+}
+
+.holiday-name {
+  font-size: 28rpx;
+  margin-top: 12rpx;
+  font-weight: 600;
+}
+
+.holiday-loading {
+  font-size: 28rpx;
+  opacity: 0.8;
+}

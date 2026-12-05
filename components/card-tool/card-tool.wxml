@@ -1,0 +1,4 @@
+<view class="tool-card" bindtap="onTap">
+  <view class="tool-icon">{{card.icon}}</view>
+  <view class="tool-name">{{card.title}}</view>
+</view>

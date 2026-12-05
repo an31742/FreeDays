@@ -1,0 +1,116 @@
+.page {
+  padding: 24rpx;
+  min-height: 100vh;
+  background: #f8fafc;
+  box-sizing: border-box;
+}
+
+.section {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.04);
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 16rpx;
+}
+
+.form-item {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f0f2f5;
+}
+
+.form-item:last-child {
+  border-bottom: none;
+}
+
+.label {
+  width: 240rpx;
+  font-size: 28rpx;
+  color: #4a5568;
+  flex-shrink: 0;
+}
+
+.input {
+  flex: 1;
+  font-size: 30rpx;
+  color: #1e293b;
+}
+
+.btn-primary {
+  margin: 20rpx 0;
+  background: #667eea;
+  color: #fff;
+  border-radius: 44rpx;
+  font-size: 30rpx;
+}
+
+.deduct-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f2f5;
+}
+
+.deduct-item:last-child {
+  border-bottom: none;
+}
+
+.deduct-left {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.deduct-name {
+  font-size: 28rpx;
+  color: #1e293b;
+}
+
+.deduct-input {
+  width: 180rpx;
+  text-align: right;
+  font-size: 28rpx;
+  color: #667eea;
+}
+
+.deduct-default {
+  font-size: 24rpx;
+  color: #94a3b8;
+}
+
+.result .result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid #f0f2f5;
+}
+
+.result .result-row:last-child {
+  border-bottom: none;
+}
+
+.r-label {
+  font-size: 28rpx;
+  color: #64748b;
+}
+
+.r-value {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.result-row.highlight .r-value {
+  color: #2ecc71;
+  font-size: 36rpx;
+}

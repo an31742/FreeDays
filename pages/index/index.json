@@ -1,4 +1,10 @@
 {
+  "navigationBarTitleText": "假期生活",
+  "enablePullDownRefresh": true,
   "usingComponents": {
+    "card-holiday": "/components/card-holiday/card-holiday",
+    "card-food": "/packageLife/cards/card-food/card-food",
+    "card-tool": "/components/card-tool/card-tool",
+    "empty-state": "/components/empty-state/empty-state"
   }
 }

@@ -1,0 +1,70 @@
+<view class="page">
+  <view class="section">
+    <view class="form-item">
+      <text class="label">月薪（元）</text>
+      <input class="input" type="digit" placeholder="如 15000" data-field="salary" value="{{salary}}" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="label">社保基数（元）</text>
+      <input class="input" type="digit" placeholder="默认等于月薪" data-field="socialBase" value="{{socialBase}}" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="label">公积金比例（%）</text>
+      <input class="input" type="digit" placeholder="如 12" data-field="fundRatio" value="{{fundRatio}}" bindinput="onInput" />
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">专项附加扣除（可多选）</view>
+    <view class="deduct-item" wx:for="{{deductItems}}" wx:key="key">
+      <view class="deduct-left">
+        <checkbox checked="{{item.checked}}" data-idx="{{index}}" bindchange="onDeductChange" color="#667eea" />
+        <text class="deduct-name">{{item.name}}</text>
+      </view>
+      <input
+        wx:if="{{item.checked}}"
+        class="deduct-input"
+        type="digit"
+        value="{{item.value}}"
+        data-idx="{{index}}"
+        bindinput="onDeductAmount"
+      />
+      <text wx:else class="deduct-default">{{item.amount}}元/月</text>
+    </view>
+  </view>
+
+  <button class="btn-primary" bindtap="calculate">计算个税</button>
+
+  <block wx:if="{{result}}">
+    <view class="section result">
+      <view class="result-row">
+        <text class="r-label">应纳税所得额</text>
+        <text class="r-value">¥{{result.taxable.toFixed(2)}}</text>
+      </view>
+      <view class="result-row">
+        <text class="r-label">适用税率</text>
+        <text class="r-value">{{result.rate}}%</text>
+      </view>
+      <view class="result-row">
+        <text class="r-label">速算扣除数</text>
+        <text class="r-value">¥{{result.deduct.toFixed(2)}}</text>
+      </view>
+      <view class="result-row">
+        <text class="r-label">应缴个税</text>
+        <text class="r-value">¥{{result.tax.toFixed(2)}}</text>
+      </view>
+      <view class="result-row">
+        <text class="r-label">社保个人部分</text>
+        <text class="r-value">¥{{result.socialPersonal.toFixed(2)}}</text>
+      </view>
+      <view class="result-row">
+        <text class="r-label">公积金个人部分</text>
+        <text class="r-value">¥{{result.fundPersonal.toFixed(2)}}</text>
+      </view>
+      <view class="result-row highlight">
+        <text class="r-label">实发工资</text>
+        <text class="r-value">¥{{result.netSalary.toFixed(2)}}</text>
+      </view>
+    </view>
+  </block>
+</view>

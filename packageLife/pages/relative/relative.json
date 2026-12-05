@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "亲戚称呼计算器",
+  "usingComponents": {
+    "empty-state": "/components/empty-state/empty-state"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "单位换算",
+  "usingComponents": {
+    "empty-state": "/components/empty-state/empty-state"
+  }
+}

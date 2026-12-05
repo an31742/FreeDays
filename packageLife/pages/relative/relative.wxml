@@ -1,0 +1,47 @@
+<view class="page">
+  <view class="tabs">
+    <view class="tab {{mode === 0 ? 'active' : ''}}" data-idx="0" bindtap="onMode">关系→称呼</view>
+    <view class="tab {{mode === 1 ? 'active' : ''}}" data-idx="1" bindtap="onMode">称呼→关系</view>
+  </view>
+
+  <block wx:if="{{mode === 0}}">
+    <view class="section">
+      <view class="form-item">
+        <text class="label">关系链</text>
+        <input class="input" placeholder="如：爸爸的哥哥的女儿" value="{{input}}" bindinput="onInput" />
+      </view>
+      <view class="form-item">
+        <text class="label">对方性别</text>
+        <picker mode="selector" range="{{genderList}}" value="{{gender}}" bindchange="onGender">
+          <view class="picker">{{genderList[gender]}}</view>
+        </picker>
+      </view>
+      <button class="btn-primary" bindtap="query">查询称呼</button>
+      <view class="hint">支持：爸爸/妈妈/哥哥/姐姐/弟弟/妹妹/儿子/女儿/丈夫/妻子，用「的」连接</view>
+    </view>
+    <view class="section result" wx:if="{{result}}">
+      <text class="result-text">{{result}}</text>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="section">
+      <view class="form-item">
+        <text class="label">称呼</text>
+        <input class="input" placeholder="如：表哥、堂姐" value="{{reverseInput}}" bindinput="onReverseInput" />
+      </view>
+      <button class="btn-primary" bindtap="reverseQuery">反查关系链</button>
+    </view>
+    <block wx:if="{{reverseList.length > 0}}">
+      <view class="section">
+        <view class="rev-item" wx:for="{{reverseList}}" wx:key="chain">
+          <text class="rev-label">{{item.label}}</text>
+          <text class="rev-chain">{{item.chain}}</text>
+        </view>
+      </view>
+    </block>
+    <block wx:if="{{reverseInput && reverseList.length === 0}}">
+      <empty-state icon="🔍" text="未找到匹配的关系链" />
+    </block>
+  </block>
+</view>

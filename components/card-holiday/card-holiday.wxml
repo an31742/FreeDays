@@ -1,0 +1,10 @@
+<view class="holiday-card">
+  <block wx:if="{{loading}}">
+    <view class="holiday-loading">...</view>
+  </block>
+  <block wx:else>
+    <view class="holiday-days">{{days}}</view>
+    <view class="holiday-label">天后</view>
+    <view class="holiday-name">{{name}}</view>
+  </block>
+</view>

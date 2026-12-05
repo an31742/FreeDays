@@ -1,47 +1,73 @@
-<!-- index.wxml -->
-<view class="container">
-  <view class="header">
-    <text class="title">节假日倒计时</text>
-    <view wx:if="{{error}}" class="status-tag">{{error}}</view>
-  </view>
-
-  <view wx:if="{{loading}}" class="loading-state">
-    <text>正在加载假期信息...</text>
-  </view>
-
-  <view wx:else class="countdown-list">
-    <view 
-      wx:for="{{countdowns}}" 
-      wx:key="id" 
-      class="countdown-card"
-      style="{{item.gradient ? 'background:' + item.gradient + ';' : 'background: ' + item.color + ';'}}"
-    >
-      <!-- 装饰性背景 Emoji -->
-      <text class="card-bg-emoji" wx:if="{{item.emoji}}">{{item.emoji}}</text>
-      
-      <!-- 玻璃感覆盖层 -->
-      <view class="glass-overlay"></view>
-
-      <view class="card-content">
-        <view class="festival-top">
-          <view class="festival-info-main">
-            <text class="festival-name">{{item.name}}</text>
-            <text class="festival-date-tag">{{item.date}}</text>
-          </view>
-          
-          <view class="days-badge">
-            <text class="days-number">{{item.daysLeft > 0 ? item.daysLeft : '0'}}</text>
-            <text class="days-text">DAYS</text>
-          </view>
-        </view>
-        
-        <view class="festival-bottom">
-          <text class="festival-desc">{{item.description}}</text>
-          <view class="progress-container">
-            <view class="progress-bar" style="width: {{item.daysLeft > 30 ? '100%' : (item.daysLeft / 30 * 100) + '%'}}"></view>
+<view class="home {{editMode ? 'edit-mode' : ''}}">
+  <view class="grid cols-{{columns}}">
+    <block wx:for="{{cards}}" wx:key="id">
+      <view
+        class="card-slot size-{{item.size}} {{draggingId === item.id ? 'slot-hidden' : ''}}"
+        data-id="{{item.id}}"
+        bindlongpress="onCardLongPress"
+        bindtouchstart="onTouchStart"
+      >
+        <view class="card-inner" style="--theme: {{item.theme}};">
+          <view wx:if="{{editMode}}" class="card-delete" catchtap="onDeleteCard" data-id="{{item.id}}">×</view>
+          <view class="card-title">{{item.title}}</view>
+          <view class="card-body">
+            <block wx:if="{{item.id === 'holiday'}}">
+              <card-holiday />
+            </block>
+            <block wx:elif="{{item.id === 'food'}}">
+              <card-food />
+            </block>
+            <block wx:elif="{{item.pageUrl}}">
+              <card-tool card="{{item}}" />
+            </block>
+            <block wx:else>
+              <empty-state icon="🔧" text="开发中" />
+            </block>
           </view>
         </view>
       </view>
+    </block>
+  </view>
+
+  <view wx:if="{{editMode}}" class="edit-bar">
+    <view class="add-btn" catchtap="toggleAddPanel">+ 添加卡片</view>
+    <view class="done-btn" catchtap="onExitEdit">完成</view>
+  </view>
+
+  <view wx:if="{{draggingId}}" class="drag-overlay" catchtouchmove="onDragMove" catchtouchend="onDragEnd" catchtouchcancel="onDragEnd">
+    <view
+      class="drag-float"
+      style="left: {{dragLeft}}px; top: {{dragTop}}px; width: {{dragWidth}}px; height: {{dragHeight}}px; transform: translate({{dragX}}px, {{dragY}}px);"
+    >
+      <view class="card-inner" style="--theme: {{dragCard.theme}};">
+        <view class="card-title">{{dragCard.title}}</view>
+        <view class="card-body">
+          <block wx:if="{{dragCard.id === 'holiday'}}">
+            <card-holiday />
+          </block>
+          <block wx:elif="{{dragCard.id === 'food'}}">
+            <card-food />
+          </block>
+          <block wx:elif="{{dragCard.pageUrl}}">
+            <card-tool card="{{dragCard}}" />
+          </block>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showAddPanel}}" class="add-mask" catchtap="toggleAddPanel">
+    <view class="add-panel" catchtap="">
+      <view class="add-panel-title">添加卡片</view>
+      <block wx:if="{{availableCards.length === 0}}">
+        <empty-state icon="🎉" text="所有卡片都已添加" />
+      </block>
+      <block wx:for="{{availableCards}}" wx:key="id">
+        <view class="add-card-item" data-id="{{item.id}}" catchtap="onAddCard" style="--theme: {{item.theme}};">
+          <view class="add-card-name">{{item.title}}</view>
+          <view class="add-card-desc">{{item.desc}}</view>
+        </view>
+      </block>
     </view>
   </view>
 </view>

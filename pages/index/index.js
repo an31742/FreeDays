@@ -1,120 +1,185 @@
-// index.js
-const apiService = require('../../utils/api.js');
+const cardRegistry = require('../../config/cardRegistry.js');
+const localStore = require('../../utils/localStore.js');
+
+const LAYOUT_KEY = 'tool_layout_v1';
 
 Page({
   data: {
-    festivals: [],
-    countdowns: [],
-    userId: '', // 用户ID
-    loading: true,
-    error: null
+    cards: [],
+    columns: 3,
+    editMode: false,
+    showAddPanel: false,
+    availableCards: [],
+    draggingId: null,
+    dragCard: null,
+    dragLeft: 0,
+    dragTop: 0,
+    dragWidth: 0,
+    dragHeight: 0,
+    dragX: 0,
+    dragY: 0
   },
 
   onLoad() {
-    this.getUserId();
-    this.fetchFestivals();
+    wx.loadSubpackage({
+      name: 'packageMedia',
+      fail: () => {}
+    });
 
-    // 每分钟更新一次倒计时
-    this.timer = setInterval(() => {
-      if (this.data.festivals.length > 0) {
-        this.calculateCountdowns();
-      }
-    }, 60000);
-  },
+    const sysInfo = wx.getSystemInfoSync();
+    const columns = sysInfo.windowWidth < 375 ? 2 : 3;
 
-  onUnload() {
-    if (this.timer) {
-      clearInterval(this.timer);
-    }
-  },
-
-  async fetchFestivals() {
-    this.setData({ loading: true, error: null });
-    try {
-      // 尝试从 API 获取
-      const res = await apiService.get('/festivals');
-      if (res.code === 200 && res.data && res.data.length > 0) {
-        this.setData({
-          festivals: res.data,
-          loading: false
-        });
-        this.calculateCountdowns();
-      } else {
-        throw new Error('No data');
-      }
-    } catch (error) {
-      console.error('Failed to fetch festivals:', error);
-      // 如果 API 失败，使用备用数据（硬编码的）
-      const fallbackFestivals = [
-        { name: '春节', date: '2026-02-15', description: '中国农历新年', color: '#FF6666' },
-        { name: '清明节', date: '2026-04-04', description: '缅怀先人，春季踏青好时节', color: '#66CC66' },
-        { name: '劳动节', date: '2026-05-01', description: '国际劳动节，享受假期', color: '#FFCC33' },
-        { name: '端午节', date: '2026-06-19', description: '赛龙舟、吃粽子',  color: '#3399FF' },
-        { name: '中秋节', date: '2026-09-25', description: '团圆节，赏月吃月饼', color: '#9966CC' },
-        { name: '国庆节', date: '2026-10-01', description: '纪念国家本身', color: '#FF0000' },
-      ];
-      this.setData({
-        festivals: fallbackFestivals,
-        loading: false,
-        error: '使用离线数据'
-      });
-      this.calculateCountdowns();
-    }
+    this.loadLayout();
+    this.setData({ columns });
   },
 
   onPullDownRefresh() {
-    this.fetchFestivals().then(() => {
-      wx.stopPullDownRefresh();
-    });
+    this.loadLayout();
+    wx.stopPullDownRefresh();
   },
 
-  getUserId() {
-    let userId = wx.getStorageSync('userId');
-    if (!userId) {
-      userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-      wx.setStorageSync('userId', userId);
+  loadLayout() {
+    let layout = localStore.get(LAYOUT_KEY, null);
+    if (!Array.isArray(layout) || layout.length === 0) {
+      layout = cardRegistry.getDefaultVisible();
+      localStore.set(LAYOUT_KEY, layout);
     }
-    this.setData({ userId });
+    const existing = layout.filter((id) => cardRegistry.getById(id));
+    const cards = existing.map((id) => cardRegistry.getById(id));
+    this.setData({ cards });
+    this.updateAvailable();
   },
 
-  calculateCountdowns() {
-    const today = new Date();
-    const countdowns = this.data.festivals.map(festival => {
-      const festivalDate = new Date(festival.date);
-      const diffTime = festivalDate - today;
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  saveLayout() {
+    const layout = this.data.cards.map((c) => c.id);
+    localStore.set(LAYOUT_KEY, layout);
+    this.updateAvailable();
+  },
 
-      // 如果是今天，则显示"今天"
-      let daysLeftDisplay = diffDays;
-      if (diffDays === 0) {
-        daysLeftDisplay = '今天';
-      } else if (diffDays < 0) {
-        daysLeftDisplay = '已过期';
+  updateAvailable() {
+    const onHome = new Set(this.data.cards.map((c) => c.id));
+    const available = cardRegistry.getAll().filter((c) => !onHome.has(c.id));
+    this.setData({ availableCards: available });
+  },
+
+  onCardLongPress() {
+    if (this.data.editMode) return;
+    this.setData({ editMode: true });
+    if (wx.vibrateShort) {
+      wx.vibrateShort({ type: 'light' });
+    }
+  },
+
+  onExitEdit() {
+    if (this.data.draggingId) return;
+    this.setData({ editMode: false, showAddPanel: false });
+  },
+
+  onDeleteCard(e) {
+    const id = e.currentTarget.dataset.id;
+    const cards = this.data.cards.filter((c) => c.id !== id);
+    this.setData({ cards });
+    this.saveLayout();
+  },
+
+  toggleAddPanel() {
+    this.setData({ showAddPanel: !this.data.showAddPanel });
+  },
+
+  onAddCard(e) {
+    const id = e.currentTarget.dataset.id;
+    const card = cardRegistry.getById(id);
+    if (!card) return;
+    const cards = this.data.cards.concat([card]);
+    this.setData({ cards, showAddPanel: false });
+    this.saveLayout();
+  },
+
+  onTouchStart(e) {
+    if (!this.data.editMode) return;
+    const id = e.currentTarget.dataset.id;
+    const touch = e.touches[0];
+    this._startX = touch.clientX;
+    this._startY = touch.clientY;
+
+    const query = wx.createSelectorQuery().in(this);
+    query.selectAll('.card-slot').boundingClientRect();
+    query.exec((res) => {
+      const rects = (res && res[0]) || [];
+      this._slotRects = rects;
+      const idx = this.data.cards.findIndex((c) => c.id === id);
+      const r = rects[idx];
+      if (r) {
+        this.setData({
+          draggingId: id,
+          dragCard: this.data.cards[idx],
+          dragLeft: r.left,
+          dragTop: r.top,
+          dragWidth: r.width,
+          dragHeight: r.height,
+          dragX: 0,
+          dragY: 0
+        });
       }
-
-      return {
-        ...festival,
-        daysLeft: diffDays,
-        daysLeftDisplay: daysLeftDisplay
-      };
     });
-
-    this.setData({ countdowns });
   },
 
-  // 监听用户点击右上角分享
+  onDragMove(e) {
+    if (!this.data.draggingId) return;
+    const touch = e.touches[0];
+    this.setData({
+      dragX: touch.clientX - this._startX,
+      dragY: touch.clientY - this._startY
+    });
+  },
+
+  onDragEnd(e) {
+    if (!this.data.draggingId) return;
+    const id = this.data.draggingId;
+    const touch = e.changedTouches[0];
+    const dropX = touch.clientX;
+    const dropY = touch.clientY;
+
+    const rects = this._slotRects || [];
+    let targetIndex = -1;
+    for (let i = 0; i < rects.length; i++) {
+      const r = rects[i];
+      if (dropX >= r.left && dropX <= r.right && dropY >= r.top && dropY <= r.bottom) {
+        targetIndex = i;
+        break;
+      }
+    }
+
+    const cards = this.data.cards.slice();
+    const fromIndex = cards.findIndex((c) => c.id === id);
+
+    if (targetIndex !== -1 && targetIndex !== fromIndex) {
+      const moved = cards.splice(fromIndex, 1)[0];
+      cards.splice(targetIndex, 0, moved);
+      this.setData({ cards });
+      this.saveLayout();
+    }
+
+    this._slotRects = null;
+    this.setData({
+      draggingId: null,
+      dragCard: null,
+      dragX: 0,
+      dragY: 0
+    });
+  },
+
   onShareAppMessage() {
     return {
-      title: '假期个人生活',      // 自定义分享标题
-      path: '/pages/index/index', // 分享路径（通常是当前页路径）
-      imageUrl: '/pages/image/basicprofile.jpeg' // 可选：分享图片（建议尺寸 5:4）
-    }
+      title: '假期个人生活',
+      path: '/pages/index/index',
+      imageUrl: '/pages/image/basicprofile.jpeg'
+    };
   },
-  // 如果需要分享到朋友圈（基础库 2.11.3+）
+
   onShareTimeline() {
     return {
-      title: '假期个人生活',
-      query: 'key=value' // 可选：自定义参数
-    }
+      title: '假期个人生活'
+    };
   }
 });
