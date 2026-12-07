@@ -1,2 +1,35 @@
-<!--packageLife/pages/quote/quote.wxml-->
-<text>packageLife/pages/quote/quote.wxml</text>
+<view class="page">
+  <view class="quote-card" wx:if="{{quote}}">
+    <view class="type-tag">{{quote.type}}</view>
+    <view class="quote-text">{{quote.text}}</view>
+    <view class="quote-author" wx:if="{{quote.author}}">—— {{quote.author}}</view>
+  </view>
+  <view wx:else>
+    <empty-state icon="📖" text="词库加载中" />
+  </view>
+
+  <view class="toolbar">
+    <view class="btn" bindtap="changeOne">换一条</view>
+    <view class="btn {{isFav ? 'active' : ''}}" bindtap="toggleFav">{{isFav ? '★ 已收藏' : '☆ 收藏'}}</view>
+  </view>
+
+  <view class="meta">{{dateLabel}} · 共 {{total}} 条</view>
+
+  <view class="section">
+    <view class="link" bindtap="toggleFavPanel">我的收藏 ({{favList.length}}/50) {{showFav ? '▲' : '▼'}}</view>
+    <block wx:if="{{showFav}}">
+      <block wx:if="{{favList.length === 0}}">
+        <empty-state icon="⭐" text="还没有收藏，点上方「收藏」保存喜欢的句子" />
+      </block>
+      <block wx:else>
+        <view class="fav-item" wx:for="{{favList}}" wx:key="savedAt">
+          <view class="fav-main">
+            <view class="fav-text">{{item.text}}</view>
+            <view class="fav-sub">{{item.type}}{{item.author ? ' · ' + item.author : ''}}</view>
+          </view>
+          <view class="fav-del" data-idx="{{index}}" catchtap="removeFav">删除</view>
+        </view>
+      </block>
+    </block>
+  </view>
+</view>

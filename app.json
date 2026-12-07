@@ -35,7 +35,14 @@
     {
       "root": "packageMedia",
       "name": "packageMedia",
-      "pages": []
+      "pages": [
+        "pages/id-photo/id-photo",
+        "pages/compress/compress",
+        "pages/long-image/long-image",
+        "pages/resize/resize",
+        "pages/grid-split/grid-split",
+        "pages/watermark/watermark"
+      ]
     },
     {
       "root": "packageLife",

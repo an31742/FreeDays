@@ -1,0 +1,60 @@
+<view class="page">
+  <view class="section">
+    <view class="uploader" bindtap="choose">
+      <image wx:if="{{srcPath}}" class="upload-img" src="{{srcPath}}" mode="aspectFill" />
+      <view wx:else class="upload-empty">
+        <text class="plus">＋</text>
+        <text class="hint">选择一张照片</text>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="label">照片规格</text>
+      <picker mode="selector" range="{{specList}}" value="{{specIndex}}" bindchange="onSpecChange">
+        <view class="picker">{{specList[specIndex]}} ▾</view>
+      </picker>
+    </view>
+
+    <block wx:if="{{specIndex === 3}}">
+      <view class="form-item">
+        <text class="label">宽（mm）</text>
+        <input class="input" type="digit" value="{{customW}}" data-field="customW" bindinput="onInput" placeholder="如 35" />
+      </view>
+      <view class="form-item">
+        <text class="label">高（mm）</text>
+        <input class="input" type="digit" value="{{customH}}" data-field="customH" bindinput="onInput" placeholder="如 49" />
+      </view>
+    </block>
+
+    <view class="form-item">
+      <text class="label">间距（px）</text>
+      <input class="input" type="number" value="{{gap}}" data-field="gap" bindinput="onInput" placeholder="如 8" />
+    </view>
+    <view class="form-item">
+      <text class="label">列数</text>
+      <input class="input" type="number" value="{{cols}}" data-field="cols" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="label">行数</text>
+      <input class="input" type="number" value="{{rows}}" data-field="rows" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="label">水印文字</text>
+      <input class="input" value="{{wmText}}" data-field="wmText" bindinput="onInput" placeholder="如 仅供入职使用" />
+    </view>
+
+    <view class="btn-row">
+      <button class="btn-primary" bindtap="render">生成预览</button>
+      <button class="btn-secondary" bindtap="save">保存相册</button>
+    </view>
+    <view class="hint result-hint">6 寸相纸 413×579px，点击预览图可放大查看</view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">排版预览</view>
+    <image wx:if="{{resultPath}}" class="preview-img" src="{{resultPath}}" mode="widthFix" bindtap="preview" />
+    <empty-state wx:else icon="🖼" text="生成后将在此显示排版效果" />
+  </view>
+
+  <canvas type="2d" id="mainCanvas" class="hidden-canvas"></canvas>
+</view>

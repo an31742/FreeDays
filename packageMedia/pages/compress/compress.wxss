@@ -1,0 +1,17 @@
+@import "../../styles/common.wxss";
+
+.choose-row {
+  margin-top: 0;
+}
+
+.ratio {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.li-action {
+  font-size: 24rpx;
+  color: #ff4757;
+  padding: 8rpx 0 8rpx 16rpx;
+  flex-shrink: 0;
+}

@@ -1,0 +1,88 @@
+@import "../../styles/common.wxss";
+
+.choose-btn {
+  margin-bottom: 8rpx;
+}
+
+.color-row {
+  align-items: center;
+}
+
+.color-dot {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  border: 3rpx solid #e2e8f0;
+  box-sizing: border-box;
+  margin: 0 20rpx 0 0;
+}
+
+.color-dot.active {
+  border-color: #667eea;
+  transform: scale(1.1);
+}
+
+.dot-0 {
+  background: #ffffff;
+}
+
+.dot-1 {
+  background: #000000;
+}
+
+.dot-2 {
+  background: #f1f5f9;
+}
+
+.dot-3 {
+  background: #fde68a;
+}
+
+.dot-4 {
+  background: #bfdbfe;
+}
+
+.drag-hint {
+  margin: 12rpx 0 8rpx;
+}
+
+.order-row {
+  height: 120rpx;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  border-bottom: 1rpx solid #f0f2f5;
+}
+
+.order-row.dragging {
+  background: #eef2ff;
+  border-radius: 12rpx;
+}
+
+.order-index {
+  width: 48rpx;
+  font-size: 24rpx;
+  color: #94a3b8;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.order-thumb {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 10rpx;
+  background: #f1f5f9;
+  flex-shrink: 0;
+}
+
+.order-del {
+  margin-left: auto;
+  font-size: 24rpx;
+  color: #ff4757;
+  padding: 16rpx 8rpx;
+}
+
+.preview-img {
+  width: 100%;
+  border-radius: 16rpx;
+}

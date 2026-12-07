@@ -82,6 +82,23 @@
   font-size: 96rpx;
   font-weight: 800;
   line-height: 1.1;
+  color: #1e293b;
+}
+
+.bmi-value.thin, .bmi-grade.thin {
+  color: #3b82f6;
+}
+
+.bmi-value.normal, .bmi-grade.normal {
+  color: #22c55e;
+}
+
+.bmi-value.over, .bmi-grade.over {
+  color: #f59e0b;
+}
+
+.bmi-value.obese, .bmi-grade.obese {
+  color: #ef4444;
 }
 
 .bmi-grade {

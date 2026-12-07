@@ -1,0 +1,97 @@
+@import "../../styles/common.wxss";
+
+.choose-btn {
+  margin-bottom: 16rpx;
+}
+
+.type-chips {
+  margin-bottom: 4rpx;
+}
+
+.color-dot {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  border: 3rpx solid #e2e8f0;
+  box-sizing: border-box;
+  margin-right: 20rpx;
+}
+
+.color-dot.active {
+  border-color: #667eea;
+  transform: scale(1.1);
+}
+
+.dot-0 {
+  background: #ffffff;
+}
+
+.dot-1 {
+  background: #000000;
+}
+
+.dot-2 {
+  background: #ff2d2d;
+}
+
+.dot-3 {
+  background: #ffd700;
+}
+
+.dot-4 {
+  background: #3b82f6;
+}
+
+.wm-pick {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.wm-thumb {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 10rpx;
+  background: #f1f5f9;
+}
+
+.slider-item {
+  align-items: center;
+}
+
+.slider {
+  flex: 1;
+  margin: 0 0 0 10rpx;
+}
+
+.pos-row {
+  align-items: flex-start;
+}
+
+.pos-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.pos-item {
+  text-align: center;
+  font-size: 24rpx;
+  color: #475569;
+  background: #f1f5f9;
+  border-radius: 10rpx;
+  padding: 14rpx 0;
+  margin: 0 8rpx 8rpx 0;
+}
+
+.pos-item.active {
+  background: #667eea;
+  color: #fff;
+}
+
+.li-action {
+  font-size: 24rpx;
+  color: #ff4757;
+  padding: 8rpx 0 8rpx 16rpx;
+  flex-shrink: 0;
+}

@@ -1043,4 +1043,11 @@ const QUOTES = [
   { type: '冷知识', text: '世界上最大的沙漠是南极洲。', author: '科普' }
 ];
 
-module.exports = { QUOTES };
+const seen = new Set();
+const UNIQUE_QUOTES = QUOTES.filter((q) => {
+  if (seen.has(q.text)) return false;
+  seen.add(q.text);
+  return true;
+});
+
+module.exports = { QUOTES: UNIQUE_QUOTES };

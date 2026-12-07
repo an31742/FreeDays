@@ -18,8 +18,8 @@
     </view>
     <block wx:if="{{bmiResult}}">
       <view class="section result">
-        <view class="bmi-value" style="color: {{bmiResult.color}};">{{bmiResult.bmi}}</view>
-        <view class="bmi-grade" style="color: {{bmiResult.color}};">{{bmiResult.grade}}</view>
+        <view class="bmi-value {{bmiResult.cls}}">{{bmiResult.bmi}}</view>
+        <view class="bmi-grade {{bmiResult.cls}}">{{bmiResult.grade}}</view>
         <view class="bmi-advice">{{bmiResult.advice}}</view>
       </view>
     </block>
@@ -84,7 +84,7 @@
             <text>{{item.type}}</text>
             <text class="h-value">{{item.type === 'BMI' ? item.value + ' (' + item.grade + ')' : item.value + ' kcal'}}</text>
           </view>
-          <view class="h-date">{{item.savedAt}}</view>
+          <view class="h-date">{{item.savedLabel}}</view>
         </view>
         <view class="link danger" bindtap="clearHistory">清空历史</view>
       </block>

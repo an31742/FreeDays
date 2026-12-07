@@ -1,0 +1,10 @@
+@import "../../styles/common.wxss";
+
+.result-hint {
+  margin-top: 12rpx;
+}
+
+.preview-img {
+  width: 100%;
+  border-radius: 16rpx;
+}

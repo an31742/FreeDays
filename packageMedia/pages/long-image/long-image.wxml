@@ -1,0 +1,62 @@
+<view class="page">
+  <page-meta page-style="{{pageStyle}}"></page-meta>
+  <view class="section">
+    <button class="btn-secondary choose-btn" bindtap="choose">添加图片（{{list.length}}/20）</button>
+
+    <view class="form-item">
+      <text class="label">拼接方向</text>
+      <picker mode="selector" range="{{directionList}}" value="{{direction}}" bindchange="onDirectionChange">
+        <view class="picker">{{directionList[direction]}} ▾</view>
+      </picker>
+    </view>
+    <view class="form-item">
+      <text class="label">图片间距（px）</text>
+      <input class="input" type="number" value="{{gap}}" bindinput="onInput" />
+    </view>
+    <view class="form-item color-row">
+      <text class="label">背景色</text>
+      <view class="chips">
+        <view
+          wx:for="{{colors}}"
+          wx:key="*this"
+          class="color-dot dot-{{index}} {{bgColor === item ? 'active' : ''}}"
+          data-color="{{item}}"
+          bindtap="onColorTap"
+        ></view>
+      </view>
+    </view>
+
+    <block wx:if="{{list.length > 0}}">
+      <view class="hint drag-hint">长按缩略图上下拖动可调整顺序</view>
+      <view id="orderList">
+        <view
+          wx:for="{{list}}"
+          wx:key="path"
+          class="order-row {{dragIndex === index ? 'dragging' : ''}}"
+          data-idx="{{index}}"
+          bindlongpress="onLongPress"
+          bindtouchmove="onTouchMove"
+          bindtouchend="onTouchEnd"
+          bindtouchcancel="onTouchEnd"
+        >
+          <text class="order-index">{{index + 1}}</text>
+          <image class="order-thumb" src="{{item.path}}" mode="aspectFill" />
+          <text class="order-del" data-idx="{{index}}" catchtap="removeItem">删除</text>
+        </view>
+      </view>
+    </block>
+
+    <view class="btn-row">
+      <button class="btn-primary" bindtap="render" disabled="{{generating}}">生成预览</button>
+      <button class="btn-secondary" bindtap="save">保存相册</button>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">拼接结果</view>
+    <image wx:if="{{resultPath}}" class="preview-img" src="{{resultPath}}" mode="widthFix" bindtap="preview" />
+    <empty-state wx:else icon="🧵" text="选择图片后生成长图预览" />
+  </view>
+
+  <canvas type="2d" id="mainCanvas" class="hidden-canvas"></canvas>
+</view>

@@ -1,0 +1,54 @@
+<view class="page">
+  <view class="section">
+    <view class="uploader" bindtap="choose">
+      <image wx:if="{{srcPath}}" class="upload-img" src="{{srcPath}}" mode="aspectFill" />
+      <view wx:else class="upload-empty">
+        <text class="plus">＋</text>
+        <text class="hint">选择一张图片</text>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="label">切分方式</text>
+      <picker mode="selector" range="{{modeList}}" value="{{modeIndex}}" bindchange="onModeChange">
+        <view class="picker">{{modeList[modeIndex]}} ▾</view>
+      </picker>
+    </view>
+
+    <block wx:if="{{modeIndex === 2}}">
+      <view class="form-item">
+        <text class="label">行数</text>
+        <input class="input" type="number" value="{{customRows}}" data-field="customRows" bindinput="onInput" />
+      </view>
+      <view class="form-item">
+        <text class="label">列数</text>
+        <input class="input" type="number" value="{{customCols}}" data-field="customCols" bindinput="onInput" />
+      </view>
+    </block>
+
+    <view class="grid-count">共 {{rows}} × {{cols}} = {{rows * cols}} 张小图</view>
+
+    <view class="btn-row">
+      <button class="btn-primary" bindtap="split" disabled="{{processing}}">开始切分</button>
+      <button class="btn-secondary" bindtap="saveAll">批量保存</button>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">网格预览</view>
+    <image wx:if="{{previewPath}}" class="preview-img" src="{{previewPath}}" mode="widthFix" />
+    <empty-state wx:else icon="🔲" text="选择图片后显示切分网格" />
+  </view>
+
+  <view class="section" wx:if="{{pieces.length > 0}}">
+    <view class="section-title">切图结果（{{pieces.length}}）</view>
+    <view class="piece-grid">
+      <view class="piece-item" wx:for="{{pieces}}" wx:key="path">
+        <image class="piece-img" src="{{item.path}}" mode="aspectFill" data-path="{{item.path}}" bindtap="previewPiece" />
+        <view class="piece-label">{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <canvas type="2d" id="mainCanvas" class="hidden-canvas"></canvas>
+</view>

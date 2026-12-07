@@ -1,0 +1,41 @@
+<view class="page">
+  <view class="section">
+    <view class="btn-row choose-row">
+      <button class="btn-secondary" bindtap="choose">选择图片（最多 9 张）</button>
+    </view>
+
+    <view class="form-item">
+      <text class="label">压缩档位</text>
+      <picker mode="selector" range="{{modeList}}" value="{{modeIndex}}" bindchange="onModeChange">
+        <view class="picker">{{modeList[modeIndex]}} ▾</view>
+      </picker>
+    </view>
+    <view class="form-item" wx:if="{{modeIndex === 3}}">
+      <text class="label">自定义质量</text>
+      <input class="input" type="number" value="{{customQuality}}" bindinput="onInput" placeholder="1-100" />
+    </view>
+
+    <view class="btn-row">
+      <button class="btn-primary" bindtap="compressAll" disabled="{{processing}}">开始压缩</button>
+      <button class="btn-secondary" bindtap="saveAll">批量保存</button>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">压缩结果（{{list.length}}）</view>
+    <block wx:if="{{list.length === 0}}">
+      <empty-state icon="🗜" text="选择图片后开始压缩" />
+    </block>
+    <block wx:else>
+      <view class="list-item" wx:for="{{list}}" wx:key="src">
+        <image class="thumb" src="{{item.compPath || item.src}}" mode="aspectFill" data-path="{{item.compPath || item.src}}" bindtap="preview" />
+        <view class="li-main">
+          <view class="li-title">{{item.name}}</view>
+          <view class="li-sub">{{item.origLabel}} → {{item.compLabel || '待压缩'}}</view>
+          <view class="li-sub ratio" wx:if="{{item.ratio}}">已压缩 {{item.ratio}}</view>
+        </view>
+        <view class="li-action" data-idx="{{index}}" bindtap="remove">删除</view>
+      </view>
+    </block>
+  </view>
+</view>

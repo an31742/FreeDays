@@ -1,0 +1,54 @@
+<view class="page">
+  <view class="section">
+    <button class="btn-secondary choose-btn" bindtap="choose">选择图片（{{list.length}}/9）</button>
+
+    <view class="form-item">
+      <text class="label">目标尺寸</text>
+      <picker mode="selector" range="{{modeList}}" value="{{modeIndex}}" bindchange="onModeChange">
+        <view class="picker">{{modeList[modeIndex]}} ▾</view>
+      </picker>
+    </view>
+
+    <block wx:if="{{modeIndex === 3}}">
+      <view class="form-item">
+        <text class="label">宽（px）</text>
+        <input class="input" type="number" value="{{customW}}" data-field="customW" bindinput="onInput" />
+      </view>
+      <view class="form-item">
+        <text class="label">高（px）</text>
+        <input class="input" type="number" value="{{customH}}" data-field="customH" bindinput="onInput" />
+      </view>
+    </block>
+
+    <view class="form-item">
+      <text class="label">处理模式</text>
+      <picker mode="selector" range="{{fitList}}" value="{{fitIndex}}" bindchange="onFitChange">
+        <view class="picker">{{fitList[fitIndex]}} ▾</view>
+      </picker>
+    </view>
+
+    <view class="btn-row">
+      <button class="btn-primary" bindtap="process" disabled="{{processing}}">开始处理</button>
+      <button class="btn-secondary" bindtap="saveAll">批量保存</button>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">处理结果（{{list.length}}）</view>
+    <block wx:if="{{list.length === 0}}">
+      <empty-state icon="📏" text="选择图片后设置目标尺寸" />
+    </block>
+    <block wx:else>
+      <view class="list-item" wx:for="{{list}}" wx:key="src">
+        <image class="thumb" src="{{item.out || item.src}}" mode="aspectFill" data-path="{{item.out || item.src}}" bindtap="preview" />
+        <view class="li-main">
+          <view class="li-title">{{item.name}}</view>
+          <view class="li-sub">{{item.dimLabel ? item.dimLabel + ' · ' + item.sizeLabel : '待处理'}}</view>
+        </view>
+        <view class="li-action" data-idx="{{index}}" bindtap="remove">删除</view>
+      </view>
+    </block>
+  </view>
+
+  <canvas type="2d" id="mainCanvas" class="hidden-canvas"></canvas>
+</view>

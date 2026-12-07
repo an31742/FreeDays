@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "证件照排版",
+  "usingComponents": {
+    "empty-state": "/components/empty-state/empty-state"
+  }
+}

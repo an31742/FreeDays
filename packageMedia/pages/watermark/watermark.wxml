@@ -1,0 +1,98 @@
+<view class="page">
+  <view class="section">
+    <button class="btn-secondary choose-btn" bindtap="chooseImages">添加图片（{{list.length}}/9）</button>
+
+    <view class="chips type-chips">
+      <view class="chip {{type === 0 ? 'active' : ''}}" data-type="0" bindtap="onTypeTap">文字水印</view>
+      <view class="chip {{type === 1 ? 'active' : ''}}" data-type="1" bindtap="onTypeTap">图片水印</view>
+    </view>
+
+    <block wx:if="{{type === 0}}">
+      <view class="form-item">
+        <text class="label">水印文字</text>
+        <input class="input" value="{{text}}" data-field="text" bindinput="onInput" placeholder="如 仅供 XX 使用" />
+      </view>
+      <view class="form-item">
+        <text class="label">字体大小</text>
+        <input class="input" type="number" value="{{fontSize}}" data-field="fontSize" bindinput="onInput" />
+      </view>
+      <view class="form-item">
+        <text class="label">颜色</text>
+        <view class="chips">
+          <view
+            wx:for="{{colors}}"
+            wx:key="*this"
+            class="color-dot dot-{{index}} {{colorIndex === index ? 'active' : ''}}"
+            data-idx="{{index}}"
+            bindtap="onColorTap"
+          ></view>
+        </view>
+      </view>
+      <view class="form-item">
+        <text class="label">旋转角度</text>
+        <input class="input" type="number" value="{{rotation}}" data-field="rotation" bindinput="onInput" placeholder="-90 ~ 90" />
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="form-item">
+        <text class="label">水印图片</text>
+        <view class="wm-pick" bindtap="chooseWatermark">
+          <image wx:if="{{wmPath}}" class="wm-thumb" src="{{wmPath}}" mode="aspectFit" />
+          <text wx:else class="hint">点击选择水印图片</text>
+        </view>
+      </view>
+      <view class="form-item">
+        <text class="label">大小比例(%)</text>
+        <input class="input" type="number" value="{{wmScale}}" data-field="wmScale" bindinput="onInput" placeholder="1-100" />
+      </view>
+    </block>
+
+    <view class="form-item slider-item">
+      <text class="label">透明度 {{opacity}}%</text>
+      <slider class="slider" min="0" max="100" value="{{opacity}}" activeColor="#667eea" bindchanging="onOpacity" bindchange="onOpacity" />
+    </view>
+
+    <view class="form-item pos-row">
+      <text class="label">水印位置</text>
+      <view class="pos-grid">
+        <view
+          wx:for="{{positions}}"
+          wx:key="*this"
+          class="pos-item {{posIndex === index ? 'active' : ''}}"
+          data-idx="{{index}}"
+          bindtap="onPosTap"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="label">平铺水印</text>
+      <switch checked="{{tile}}" color="#667eea" bindchange="onTileChange" />
+    </view>
+
+    <view class="btn-row">
+      <button class="btn-primary" bindtap="apply" disabled="{{processing}}">添加水印</button>
+      <button class="btn-secondary" bindtap="saveAll">批量保存</button>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">图片列表（{{list.length}}）</view>
+    <block wx:if="{{list.length === 0}}">
+      <empty-state icon="💧" text="添加图片后设置水印样式" />
+    </block>
+    <block wx:else>
+      <view class="list-item" wx:for="{{list}}" wx:key="src">
+        <image class="thumb" src="{{item.out || item.src}}" mode="aspectFill" data-path="{{item.out || item.src}}" bindtap="preview" />
+        <view class="li-main">
+          <view class="li-title">{{item.name}}</view>
+          <view class="li-sub">{{item.out ? '已添加水印' : '待处理'}}</view>
+        </view>
+        <view class="li-action" data-idx="{{index}}" bindtap="remove">删除</view>
+      </view>
+    </block>
+  </view>
+
+  <canvas type="2d" id="mainCanvas" class="hidden-canvas"></canvas>
+</view>
