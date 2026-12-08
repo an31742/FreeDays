@@ -1,4 +1,5 @@
 const helper = require('../../utils/canvasHelper.js');
+const secCheck = require('../../../utils/secCheck.js');
 
 const PAPER_W = 413;
 const PAPER_H = 579;
@@ -22,11 +23,17 @@ Page({
   choose() {
     helper
       .chooseImages(1)
-      .then((paths) => {
-        this.setData({ srcPath: paths[0], resultPath: '' });
-        this.autoLayout();
-      })
-      .catch(() => {});
+      .then((paths) =>
+        secCheck.checkImages(paths).then(({ passed, riskyCount }) => {
+          if (riskyCount) wx.showToast({ title: secCheck.RISKY_MESSAGE, icon: 'none' });
+          if (!passed.length) return;
+          this.setData({ srcPath: passed[0], resultPath: '' });
+          this.autoLayout();
+        })
+      )
+      .catch((err) => {
+        if (err && err.message === 'failed') secCheck.toastError(err);
+      });
   },
 
   onSpecChange(e) {
@@ -85,6 +92,14 @@ Page({
       wx.showToast({ title: '请先选择照片', icon: 'none' });
       return;
     }
+
+    secCheck
+      .checkText(this.data.wmText)
+      .then(() => this.renderPaper())
+      .catch((err) => secCheck.toastError(err));
+  },
+
+  renderPaper() {
     const size = this.photoSize();
     const gap = Math.max(0, parseInt(this.data.gap, 10) || 0);
     const cols = Math.max(1, parseInt(this.data.cols, 10) || 1);
@@ -144,5 +159,9 @@ Page({
   preview() {
     if (!this.data.resultPath) return;
     wx.previewImage({ urls: [this.data.resultPath] });
+  },
+
+  onUnload() {
+    helper.releaseCanvas(this, '#mainCanvas');
   }
 });

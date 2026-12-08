@@ -8,6 +8,8 @@ const apiService = require('./utils/api.js');
 const storage = require('./services/storage.js');
 const sync = require('./services/sync.js');
 const statusStore = require('./utils/status.js');
+const track = require('./utils/track.js');
+const cardRegistry = require('./config/cardRegistry.js');
 
 App({
   onLaunch() {
@@ -23,8 +25,37 @@ App({
     // 本地优先：初始化本地存储（幂等，含旧数据迁移），不阻塞渲染
     storage.init();
 
+    // 工具页进入/离开埋点（tool_open / tool_complete）
+    this.setupToolTrace();
+
     // 异步登录 + 后台同步，绝不阻塞首屏
     this.autoLogin();
+  },
+
+  setupToolTrace() {
+    this._toolId = '';
+    this._toolAt = 0;
+    if (typeof wx.onAppRoute !== 'function') return;
+    const routeMap = {};
+    cardRegistry.getAll().forEach((c) => {
+      if (c.pageUrl) routeMap[c.pageUrl.charAt(0) === '/' ? c.pageUrl.slice(1) : c.pageUrl] = c.id;
+    });
+    wx.onAppRoute((res) => {
+      const path = res && res.path ? res.path : '';
+      const next = routeMap[path] || '';
+      if (this._toolId && this._toolId !== next) {
+        const duration = Date.now() - this._toolAt;
+        if (duration >= 1000) track.track('tool_complete', { toolId: this._toolId, duration });
+      }
+      if (next && next !== this._toolId) {
+        this._toolId = next;
+        this._toolAt = Date.now();
+        track.track('tool_open', { toolId: next });
+      } else if (!next) {
+        this._toolId = '';
+      }
+      track.setCurrentToolId(next);
+    });
   },
 
   // 自动登录（异步，无遮罩）
@@ -59,7 +90,8 @@ App({
   globalData: {
     userInfo: null,
     isOnline: false, // 兼容旧页面 isOnlineMode() 判断；Phase 5 后页面改用本地优先 + status 订阅
-    apiService: null
+    apiService: null,
+    adEnabled: false // 广告位总开关，默认关闭，后续由云控/配置接口开启
   },
 
   // 获取API服务实例

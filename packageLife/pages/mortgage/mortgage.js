@@ -1,7 +1,12 @@
 const localStore = require('../../../utils/localStore.js');
+const track = require('../../../utils/track.js');
 
 const KEY = 'tool_mortgage_v1';
 const MAX = 20;
+
+function money(n) {
+  return (Number(n) || 0).toFixed(2);
+}
 
 Page({
   data: {
@@ -33,11 +38,11 @@ Page({
   },
 
   calculate() {
-    const principal = parseFloat(this.data.principal);
+    const wan = parseFloat(this.data.principal);
     const annualRate = parseFloat(this.data.annualRate);
     const years = parseFloat(this.data.years);
 
-    if (!principal || principal <= 0) {
+    if (!wan || wan <= 0) {
       wx.showToast({ title: '请输入贷款总额', icon: 'none' });
       return;
     }
@@ -50,9 +55,10 @@ Page({
       return;
     }
 
+    const principal = wan * 10000;
     const months = Math.round(years * 12);
     const monthlyRate = annualRate / 100 / 12;
-    let result = { principal, annualRate, years, months, method: this.data.method };
+    let result = { principal, principalWan: wan, annualRate, years, months, method: this.data.method };
 
     if (this.data.method === 0) {
       const r = monthlyRate;
@@ -77,6 +83,14 @@ Page({
       result.totalPayment = totalPayment;
     }
 
+    result.monthlyText =
+      this.data.method === 0
+        ? money(result.monthlyPayment)
+        : money(result.firstPayment) + ' ~ ' + money(result.lastPayment);
+    result.monthlyDecreaseText = money(result.monthlyPrincipal * monthlyRate);
+    result.totalInterestText = money(result.totalInterest);
+    result.totalPaymentText = money(result.totalPayment);
+
     this.setData({ result, prepayResult: null, showPrepay: false });
     this.saveToHistory(result);
   },
@@ -91,15 +105,16 @@ Page({
       return;
     }
     const paidMonths = parseInt(this.data.paidMonths);
-    const prepayAmount = parseFloat(this.data.prepayAmount);
+    const prepayWan = parseFloat(this.data.prepayAmount);
     if (!paidMonths || paidMonths <= 0) {
       wx.showToast({ title: '请输入已还期数', icon: 'none' });
       return;
     }
-    if (!prepayAmount || prepayAmount <= 0) {
+    if (!prepayWan || prepayWan <= 0) {
       wx.showToast({ title: '请输入提前还款金额', icon: 'none' });
       return;
     }
+    const prepayAmount = prepayWan * 10000;
 
     const { principal, annualRate, months, method } = this.data.result;
     const monthlyRate = annualRate / 100 / 12;
@@ -155,7 +170,9 @@ Page({
         remainingPrincipal,
         newPrincipal,
         newMonths,
-        savedInterest: Math.max(0, savedInterest)
+        savedInterest: Math.max(0, savedInterest),
+        newPrincipalText: money(newPrincipal),
+        savedInterestText: money(Math.max(0, savedInterest))
       }
     });
   },
@@ -167,12 +184,22 @@ Page({
       savedAt: Date.now()
     });
     localStore.set(KEY, list.slice(0, MAX));
+    track.track('tool_save', { toolId: 'mortgage' });
     this.loadHistory();
   },
 
   loadHistory() {
     const list = localStore.get(KEY, []) || [];
-    this.setData({ history: list });
+    const history = list.map((item) => {
+      let payText = item.monthlyText;
+      if (!payText) {
+        payText = item.monthlyPayment ? money(item.monthlyPayment) : item.firstPayment ? money(item.firstPayment) : '0.00';
+      }
+      let principalWan = item.principalWan;
+      if (!principalWan) principalWan = Math.round((item.principal || 0) / 10000);
+      return Object.assign({}, item, { payText, principalWan });
+    });
+    this.setData({ history });
   },
 
   toggleHistory() {

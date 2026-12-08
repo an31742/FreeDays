@@ -24,20 +24,20 @@
   <block wx:if="{{result}}">
     <view class="section result">
       <view class="result-row">
-        <text class="r-label">月供</text>
-        <text class="r-value">¥{{result.monthlyPayment ? result.monthlyPayment.toFixed(2) : (result.firstPayment ? result.firstPayment.toFixed(2) + ' ~ ' + result.lastPayment.toFixed(2) : '0.00')}}</text>
+        <text class="r-label">{{method === 0 ? '每月月供' : '首月 ~ 末月'}}</text>
+        <text class="r-value">¥{{result.monthlyText}}</text>
       </view>
       <view wx:if="{{method === 1}}" class="result-row">
         <text class="r-label">每月递减</text>
-        <text class="r-value">¥{{(result.monthlyPrincipal * result.annualRate / 100 / 12).toFixed(2)}}</text>
+        <text class="r-value">¥{{result.monthlyDecreaseText}}</text>
       </view>
       <view class="result-row">
         <text class="r-label">总利息</text>
-        <text class="r-value">¥{{result.totalInterest.toFixed(2)}}</text>
+        <text class="r-value">¥{{result.totalInterestText}}</text>
       </view>
       <view class="result-row">
         <text class="r-label">还款总额</text>
-        <text class="r-value">¥{{result.totalPayment.toFixed(2)}}</text>
+        <text class="r-value">¥{{result.totalPaymentText}}</text>
       </view>
       <view class="result-row">
         <text class="r-label">还款月数</text>
@@ -61,7 +61,7 @@
           <view class="result">
             <view class="result-row">
               <text class="r-label">提前还款后剩余本金</text>
-              <text class="r-value">¥{{prepayResult.newPrincipal.toFixed(2)}}</text>
+              <text class="r-value">¥{{prepayResult.newPrincipalText}}</text>
             </view>
             <view class="result-row">
               <text class="r-label">剩余期数</text>
@@ -69,7 +69,7 @@
             </view>
             <view class="result-row highlight">
               <text class="r-label">节省利息</text>
-              <text class="r-value">¥{{prepayResult.savedInterest.toFixed(2)}}</text>
+              <text class="r-value">¥{{prepayResult.savedInterestText}}</text>
             </view>
           </view>
         </block>
@@ -87,9 +87,9 @@
         <view class="history-item" wx:for="{{history}}" wx:key="savedAt">
           <view class="h-top">
             <text>{{item.method === 0 ? '等额本息' : '等额本金'}} · {{item.years}}年 · {{item.annualRate}}%</text>
-            <text class="h-amount">¥{{item.principal}}万</text>
+            <text class="h-amount">¥{{item.principalWan}}万</text>
           </view>
-          <view class="h-bottom">月供 ¥{{item.monthlyPayment ? item.monthlyPayment.toFixed(2) : (item.firstPayment ? item.firstPayment.toFixed(2) : '0.00')}}</view>
+          <view class="h-bottom">月供 ¥{{item.payText}}</view>
         </view>
         <view class="link danger" bindtap="clearHistory">清空历史</view>
       </block>

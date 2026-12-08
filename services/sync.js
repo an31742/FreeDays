@@ -12,6 +12,7 @@
 const storage = require('./storage.js');
 const apiService = require('../utils/api.js');
 const apiConfig = require('../config/api.js');
+const track = require('../utils/track.js');
 
 const PUSH_DEBOUNCE = 500;
 const PUSH_BATCH = 100;
@@ -91,6 +92,7 @@ async function syncAll() {
   if (!canSync()) return false;
   syncing = true;
   try {
+    await track.flush();
     await pushNow();
     await pullNow();
     return true;

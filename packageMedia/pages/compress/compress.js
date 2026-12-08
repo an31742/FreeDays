@@ -1,4 +1,5 @@
 const helper = require('../../utils/canvasHelper.js');
+const secCheck = require('../../../utils/secCheck.js');
 
 const QUALITY_MAP = [20, 50, 80];
 const MAX_COUNT = 9;
@@ -21,31 +22,37 @@ Page({
     }
     helper
       .chooseImages(rest)
-      .then((paths) => {
-        const startIndex = this.data.list.length;
-        const items = paths.map((p, i) => ({
-          src: p,
-          name: '图片 ' + (startIndex + i + 1),
-          origSize: 0,
-          origLabel: '读取中',
-          compPath: '',
-          compSize: 0,
-          compLabel: '',
-          ratio: '',
-          status: 'pending'
-        }));
-        this.setData({ list: this.data.list.concat(items) });
-        paths.forEach((p, i) => {
-          helper.getFileSize(p).then((size) => {
-            const key = 'list[' + (startIndex + i) + ']';
-            this.setData({
-              [key + '.origSize']: size,
-              [key + '.origLabel']: helper.formatSize(size)
+      .then((paths) =>
+        secCheck.checkImages(paths).then(({ passed, riskyCount }) => {
+          if (riskyCount) wx.showToast({ title: secCheck.RISKY_MESSAGE, icon: 'none' });
+          if (!passed.length) return;
+          const startIndex = this.data.list.length;
+          const items = passed.map((p, i) => ({
+            src: p,
+            name: '图片 ' + (startIndex + i + 1),
+            origSize: 0,
+            origLabel: '读取中',
+            compPath: '',
+            compSize: 0,
+            compLabel: '',
+            ratio: '',
+            status: 'pending'
+          }));
+          this.setData({ list: this.data.list.concat(items) });
+          passed.forEach((p, i) => {
+            helper.getFileSize(p).then((size) => {
+              const key = 'list[' + (startIndex + i) + ']';
+              this.setData({
+                [key + '.origSize']: size,
+                [key + '.origLabel']: helper.formatSize(size)
+              });
             });
           });
-        });
-      })
-      .catch(() => {});
+        })
+      )
+      .catch((err) => {
+        if (err && err.message === 'failed') secCheck.toastError(err);
+      });
   },
 
   onModeChange(e) {

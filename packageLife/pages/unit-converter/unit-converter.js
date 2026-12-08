@@ -141,7 +141,13 @@ Page({
   },
 
   onInput(e) {
-    this.setData({ inputValue: e.detail.value }, () => this.convert());
+    const value = e.detail.value;
+    this.setData({ inputValue: value });
+    if (this._convertTimer) clearTimeout(this._convertTimer);
+    this._convertTimer = setTimeout(() => {
+      this._convertTimer = null;
+      this.convert();
+    }, 120);
   },
 
   onResultTap(e) {
@@ -183,5 +189,12 @@ Page({
     if (abs < 1e-6) return n.toExponential(4);
     const s = n.toPrecision(10);
     return parseFloat(s).toString();
+  },
+
+  onUnload() {
+    if (this._convertTimer) {
+      clearTimeout(this._convertTimer);
+      this._convertTimer = null;
+    }
   }
 });

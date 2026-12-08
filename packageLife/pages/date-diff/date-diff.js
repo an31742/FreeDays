@@ -22,6 +22,12 @@ function diffYMD(start, end) {
   return { years, months, days };
 }
 
+function parseDate(str) {
+  const parts = (str || '').split('-');
+  if (parts.length !== 3) return new Date(NaN);
+  return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+}
+
 Page({
   data: {
     mode: 0,
@@ -49,15 +55,15 @@ Page({
   },
 
   calculate() {
-    let start, end;
+    let start;
+    let end;
     if (this.data.mode === 0) {
-      start = new Date(this.data.startDate + 'T00:00:00');
-      end = new Date(this.data.endDate + 'T00:00:00');
+      start = parseDate(this.data.startDate);
+      end = parseDate(this.data.endDate);
     } else {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      start = today;
-      end = new Date(this.data.targetDate + 'T00:00:00');
+      start = new Date();
+      start.setHours(0, 0, 0, 0);
+      end = parseDate(this.data.targetDate);
     }
 
     if (isNaN(start.getTime()) || isNaN(end.getTime())) {
@@ -67,17 +73,23 @@ Page({
 
     const ms = end.getTime() - start.getTime();
     const days = Math.round(ms / 86400000);
+    const absDays = Math.abs(days);
     const ymd = diffYMD(start, end);
     const totalMonths = ymd.years * 12 + ymd.months;
+
+    let daysText;
+    if (days === 0) daysText = '就是今天';
+    else daysText = (days > 0 ? '还有 ' : '已过 ') + absDays + ' 天';
 
     this.setData({
       result: {
         days,
+        absDays,
+        daysText,
         totalMonths,
-        remainDays: ymd.days,
-        years: ymd.years,
-        months: ymd.months,
-        isFuture: days > 0
+        remainDays: Math.abs(ymd.days),
+        years: Math.abs(ymd.years),
+        months: Math.abs(ymd.months)
       }
     });
   }

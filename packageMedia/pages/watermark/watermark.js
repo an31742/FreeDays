@@ -1,4 +1,5 @@
 const helper = require('../../utils/canvasHelper.js');
+const secCheck = require('../../../utils/secCheck.js');
 
 const MAX_COUNT = 9;
 const POSITIONS = ['左上', '上中', '右上', '左中', '居中', '右中', '左下', '下中', '右下'];
@@ -30,23 +31,37 @@ Page({
     }
     helper
       .chooseImages(rest)
-      .then((paths) => {
-        const startIndex = this.data.list.length;
-        const items = paths.map((p, i) => ({
-          src: p,
-          name: '图片 ' + (startIndex + i + 1),
-          out: ''
-        }));
-        this.setData({ list: this.data.list.concat(items) });
-      })
-      .catch(() => {});
+      .then((paths) =>
+        secCheck.checkImages(paths).then(({ passed, riskyCount }) => {
+          if (riskyCount) wx.showToast({ title: secCheck.RISKY_MESSAGE, icon: 'none' });
+          if (!passed.length) return;
+          const startIndex = this.data.list.length;
+          const items = passed.map((p, i) => ({
+            src: p,
+            name: '图片 ' + (startIndex + i + 1),
+            out: ''
+          }));
+          this.setData({ list: this.data.list.concat(items) });
+        })
+      )
+      .catch((err) => {
+        if (err && err.message === 'failed') secCheck.toastError(err);
+      });
   },
 
   chooseWatermark() {
     helper
       .chooseImages(1)
-      .then((paths) => this.setData({ wmPath: paths[0] }))
-      .catch(() => {});
+      .then((paths) =>
+        secCheck.checkImages(paths).then(({ passed, riskyCount }) => {
+          if (riskyCount) wx.showToast({ title: secCheck.RISKY_MESSAGE, icon: 'none' });
+          if (!passed.length) return;
+          this.setData({ wmPath: passed[0] });
+        })
+      )
+      .catch((err) => {
+        if (err && err.message === 'failed') secCheck.toastError(err);
+      });
   },
 
   onTypeTap(e) {
@@ -187,6 +202,13 @@ Page({
       return;
     }
 
+    secCheck
+      .checkText(isText ? this.data.text : '')
+      .then(() => this.runApply(isText))
+      .catch((err) => secCheck.toastError(err));
+  },
+
+  runApply(isText) {
     const total = this.data.list.length;
     const alpha = Math.max(0, Math.min(100, Number(this.data.opacity) || 0)) / 100;
     let index = 0;
@@ -258,5 +280,9 @@ Page({
         if (err && err.message === 'no-auth') helper.promptAuth();
         else wx.showToast({ title: '保存失败', icon: 'none' });
       });
+  },
+
+  onUnload() {
+    helper.releaseCanvas(this, '#mainCanvas');
   }
 });

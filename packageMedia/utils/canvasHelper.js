@@ -1,3 +1,5 @@
+const track = require('../../utils/track.js');
+
 function promptAuth() {
   wx.showModal({
     title: '需要相册权限',
@@ -69,10 +71,10 @@ function loadImage(canvas, src) {
   });
 }
 
-function getCanvas(page, selector) {
+function getCanvas(page, selector, retry) {
+  const left = retry === undefined ? 3 : retry;
   return new Promise((resolve, reject) => {
     wx.createSelectorQuery()
-      .in(page)
       .select(selector)
       .fields({ node: true, size: true })
       .exec((res) => {
@@ -82,6 +84,9 @@ function getCanvas(page, selector) {
         }
         resolve(res[0].node);
       });
+  }).catch((err) => {
+    if (left <= 0) return Promise.reject(err);
+    return new Promise((r) => setTimeout(r, 80)).then(() => getCanvas(page, selector, left - 1));
   });
 }
 
@@ -99,22 +104,19 @@ function exportCanvas(page, canvas, width, height, quality) {
   const w = width || canvas.width;
   const h = height || canvas.height;
   return new Promise((resolve, reject) => {
-    wx.canvasToTempFilePath(
-      {
-        canvas,
-        x: 0,
-        y: 0,
-        width: w,
-        height: h,
-        destWidth: w,
-        destHeight: h,
-        fileType: 'jpg',
-        quality: quality === undefined ? 0.92 : quality,
-        success: (res) => resolve(res.tempFilePath),
-        fail: reject
-      },
-      page
-    );
+    wx.canvasToTempFilePath({
+      canvas,
+      x: 0,
+      y: 0,
+      width: w,
+      height: h,
+      destWidth: w,
+      destHeight: h,
+      fileType: 'jpg',
+      quality: quality === undefined ? 0.92 : quality,
+      success: (res) => resolve(res.tempFilePath),
+      fail: reject
+    });
   });
 }
 
@@ -161,7 +163,7 @@ function persistFile(tempFilePath) {
   });
 }
 
-function saveToAlbum(filePath) {
+function albumWrite(filePath) {
   return ensureAlbumAuth().then((ok) => {
     if (!ok) return Promise.reject(new Error('no-auth'));
     return new Promise((resolve, reject) => {
@@ -174,13 +176,23 @@ function saveToAlbum(filePath) {
   });
 }
 
+function saveToAlbum(filePath) {
+  return albumWrite(filePath).then((res) => {
+    track.track('tool_save', { toolId: track.getCurrentToolId() });
+    return res;
+  });
+}
+
 function saveBatch(paths, onProgress) {
   const list = paths || [];
   let count = 0;
   const step = (i) => {
-    if (i >= list.length) return Promise.resolve(count);
+    if (i >= list.length) {
+      if (count > 0) track.track('tool_save', { toolId: track.getCurrentToolId() });
+      return Promise.resolve(count);
+    }
     return persistFile(list[i])
-      .then((saved) => saveToAlbum(saved))
+      .then((saved) => albumWrite(saved))
       .then(() => {
         count += 1;
         if (onProgress) onProgress(count, list.length);
@@ -192,6 +204,16 @@ function saveBatch(paths, onProgress) {
       });
   };
   return step(0);
+}
+
+function releaseCanvas(page, selector) {
+  return getCanvas(page, selector, 1)
+    .then((canvas) => {
+      canvas.width = 0;
+      canvas.height = 0;
+      return true;
+    })
+    .catch(() => false);
 }
 
 function drawCover(ctx, img, dx, dy, dw, dh) {
@@ -220,6 +242,7 @@ module.exports = {
   persistFile,
   saveToAlbum,
   saveBatch,
+  releaseCanvas,
   drawCover,
   promptAuth
 };

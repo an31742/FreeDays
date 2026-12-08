@@ -1,0 +1,9 @@
+<view wx:if="{{enabled}}" class="ad-slot ad-{{size}}" catchtap="onTap">
+  <ad
+    unit-id="{{adUnitId}}"
+    ad-intervals="60"
+    binderror="onAdError"
+    bindload="onAdLoad"
+    bindclose="onAdClose"
+  ></ad>
+</view>

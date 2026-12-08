@@ -1,9 +1,23 @@
 <view class="home {{editMode ? 'edit-mode' : ''}}">
-  <view class="grid cols-{{columns}}">
-    <block wx:for="{{cards}}" wx:key="id">
+  <scroll-view wx:if="{{!editMode}}" class="category-bar" scroll-x scroll-with-animation enable-flex>
+    <view class="category-list">
+      <view
+        wx:for="{{categories}}"
+        wx:key="key"
+        class="category-item {{activeCategory === item.key ? 'active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="switchCategory"
+      >{{item.name}}</view>
+    </view>
+  </scroll-view>
+  <view wx:if="{{!editMode}}" class="category-placeholder"></view>
+
+  <view class="grid cols-{{columns}} {{fadeOn ? 'fade-in' : ''}}">
+    <block wx:for="{{displayCards}}" wx:key="id">
       <view
         class="card-slot size-{{item.size}} {{draggingId === item.id ? 'slot-hidden' : ''}}"
         data-id="{{item.id}}"
+        bindtap="onCardTap"
         bindlongpress="onCardLongPress"
         bindtouchstart="onTouchStart"
       >

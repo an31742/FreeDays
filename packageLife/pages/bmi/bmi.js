@@ -1,4 +1,5 @@
 const localStore = require('../../../utils/localStore.js');
+const track = require('../../../utils/track.js');
 
 const KEY = 'tool_bmi_v1';
 const MAX = 30;
@@ -108,6 +109,7 @@ Page({
     record.savedLabel = this.fmtDate(record.savedAt);
     list.unshift(record);
     localStore.set(KEY, list.slice(0, MAX));
+    track.track('tool_save', { toolId: 'bmi' });
     this.loadHistory();
   },
 

@@ -1,4 +1,5 @@
 const helper = require('../../utils/canvasHelper.js');
+const secCheck = require('../../../utils/secCheck.js');
 
 const MODE_GRID = [[3, 3], [2, 2]];
 const PREVIEW_W = 900;
@@ -20,12 +21,18 @@ Page({
   choose() {
     helper
       .chooseImages(1)
-      .then((paths) => {
-        this.setData({ srcPath: paths[0], pieces: [], previewPath: '' });
-        this.syncGrid();
-        this.renderPreview();
-      })
-      .catch(() => {});
+      .then((paths) =>
+        secCheck.checkImages(paths).then(({ passed, riskyCount }) => {
+          if (riskyCount) wx.showToast({ title: secCheck.RISKY_MESSAGE, icon: 'none' });
+          if (!passed.length) return;
+          this.setData({ srcPath: passed[0], pieces: [], previewPath: '' });
+          this.syncGrid();
+          this.renderPreview();
+        })
+      )
+      .catch((err) => {
+        if (err && err.message === 'failed') secCheck.toastError(err);
+      });
   },
 
   onModeChange(e) {
@@ -174,5 +181,9 @@ Page({
         if (err && err.message === 'no-auth') helper.promptAuth();
         else wx.showToast({ title: '保存失败', icon: 'none' });
       });
+  },
+
+  onUnload() {
+    helper.releaseCanvas(this, '#mainCanvas');
   }
 });

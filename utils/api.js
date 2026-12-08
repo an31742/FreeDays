@@ -112,6 +112,8 @@ class ApiService {
       data = {},
       header = {},
       needAuth = true,
+      silent = false,
+      timeout,
       _skipAuthRefresh = false
     } = options;
 
@@ -119,7 +121,6 @@ class ApiService {
     const fullUrl = url.startsWith('http') ? url : `${this.baseURL}${url}`;
     const requestHeader = {
       'Content-Type': 'application/json',
-      'User-Agent': 'FreeDays-MiniProgram/1.0.0',
       ...header
     };
 
@@ -136,7 +137,7 @@ class ApiService {
       }
     }
 
-    if (this.debug) {
+    if (this.debug && !silent) {
       console.log('API Request:', { url: fullUrl, method, data, header: requestHeader });
     }
 
@@ -146,8 +147,8 @@ class ApiService {
         method,
         data,
         header: requestHeader,
-        timeout: this.timeout,
-        success: (res) => this._handleResponse(res, { needAuth, resolve, reject }),
+        timeout: timeout || this.timeout,
+        success: (res) => this._handleResponse(res, { needAuth, silent, resolve, reject }),
         fail: (error) => {
           if (this.debug) {
             console.error('API Request Failed:', error);
@@ -161,8 +162,8 @@ class ApiService {
     });
   }
 
-  _handleResponse(res, { needAuth, resolve, reject }) {
-    if (this.debug) {
+  _handleResponse(res, { needAuth, silent, resolve, reject }) {
+    if (this.debug && !silent) {
       console.log('API Response:', res);
     }
     const { statusCode, data: responseData } = res;
@@ -175,7 +176,7 @@ class ApiService {
         reject(this._makeError('HTTP_ERROR', 401, '登录已过期，请重新登录', responseData));
       } else {
         // 未带 token 的请求（如登录本身）返回 401 → 正常错误提示
-        reject(this._makeError('HTTP_ERROR', 401, this._httpMessage(401), responseData, true));
+        reject(this._makeError('HTTP_ERROR', 401, this._httpMessage(401), responseData, !silent));
       }
       return;
     }
@@ -197,14 +198,14 @@ class ApiService {
           typeof code === 'number' ? code : 400,
           (responseData && responseData.message) || '业务处理失败',
           responseData,
-          true
+          !silent
         ));
       }
       return;
     }
 
     // 其他 HTTP 错误
-    reject(this._makeError('HTTP_ERROR', statusCode, this._httpMessage(statusCode), responseData, true));
+    reject(this._makeError('HTTP_ERROR', statusCode, this._httpMessage(statusCode), responseData, !silent));
   }
 
   _makeError(type, code, message, data, toast) {

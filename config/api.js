@@ -73,6 +73,13 @@ module.exports = {
 
     // 数据同步（本地优先）
     syncPush: '/sync/push',
-    syncPull: '/sync/pull'
+    syncPull: '/sync/pull',
+
+    // 内容安全检测
+    secText: '/sec/text',
+    secImage: '/sec/image',
+
+    // 本地埋点批量上报
+    track: '/track'
   }
 };

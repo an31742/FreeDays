@@ -37,7 +37,11 @@
 
   <block wx:if="{{result}}">
     <view class="section result">
-      <view class="big">{{result.isFuture ? '还有' : '已过'}} {{result.days < 0 ? -result.days : result.days}} 天</view>
+      <view class="big">{{result.daysText}}</view>
+      <view class="result-row">
+        <text class="r-label">相差天数</text>
+        <text class="r-value">{{result.absDays}} 天</text>
+      </view>
       <view class="result-row">
         <text class="r-label">相差月数</text>
         <text class="r-value">{{result.totalMonths}} 个月 {{result.remainDays}} 天</text>

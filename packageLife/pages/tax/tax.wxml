@@ -39,7 +39,7 @@
     <view class="section result">
       <view class="result-row">
         <text class="r-label">应纳税所得额</text>
-        <text class="r-value">¥{{result.taxable.toFixed(2)}}</text>
+        <text class="r-value">¥{{result.taxableText}}</text>
       </view>
       <view class="result-row">
         <text class="r-label">适用税率</text>
@@ -47,23 +47,23 @@
       </view>
       <view class="result-row">
         <text class="r-label">速算扣除数</text>
-        <text class="r-value">¥{{result.deduct.toFixed(2)}}</text>
+        <text class="r-value">¥{{result.deductText}}</text>
       </view>
       <view class="result-row">
         <text class="r-label">应缴个税</text>
-        <text class="r-value">¥{{result.tax.toFixed(2)}}</text>
+        <text class="r-value">¥{{result.taxText}}</text>
       </view>
       <view class="result-row">
         <text class="r-label">社保个人部分</text>
-        <text class="r-value">¥{{result.socialPersonal.toFixed(2)}}</text>
+        <text class="r-value">¥{{result.socialText}}</text>
       </view>
       <view class="result-row">
         <text class="r-label">公积金个人部分</text>
-        <text class="r-value">¥{{result.fundPersonal.toFixed(2)}}</text>
+        <text class="r-value">¥{{result.fundText}}</text>
       </view>
       <view class="result-row highlight">
         <text class="r-label">实发工资</text>
-        <text class="r-value">¥{{result.netSalary.toFixed(2)}}</text>
+        <text class="r-value">¥{{result.netText}}</text>
       </view>
     </view>
   </block>

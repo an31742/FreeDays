@@ -1,0 +1,180 @@
+@import "../../styles/common.wxss";
+
+.notice {
+  background: #fff7ed;
+  color: #c2410c;
+  font-size: 25rpx;
+  line-height: 1.6;
+  padding: 18rpx 20rpx;
+  border-radius: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.agree-row {
+  display: flex;
+  align-items: center;
+}
+
+.checkbox {
+  width: 40rpx;
+  height: 40rpx;
+  border: 2rpx solid #cbd5e1;
+  border-radius: 8rpx;
+  margin-right: 16rpx;
+  text-align: center;
+  line-height: 40rpx;
+  font-size: 26rpx;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.checkbox.checked {
+  background: #4f46e5;
+  border-color: #4f46e5;
+}
+
+.agree-text {
+  font-size: 26rpx;
+  color: #1e293b;
+}
+
+.canvas-wrap {
+  display: flex;
+  justify-content: center;
+  background: #0f172a;
+  border-radius: 12rpx;
+  overflow: hidden;
+}
+
+.canvas-wrap.zero {
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.edit-canvas {
+  display: block;
+}
+
+.mode-switch {
+  display: flex;
+  background: #f1f5f9;
+  border-radius: 16rpx;
+  padding: 6rpx;
+  margin: 4rpx 0 16rpx;
+}
+
+.mode-item {
+  flex: 1;
+  text-align: center;
+  font-size: 27rpx;
+  color: #64748b;
+  padding: 16rpx 0;
+  border-radius: 12rpx;
+}
+
+.mode-item.active {
+  background: #ffffff;
+  color: #4f46e5;
+  font-weight: 600;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.slider-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.slider-wrap slider {
+  flex: 1;
+  margin: 0;
+}
+
+.slider-value {
+  width: 64rpx;
+  text-align: right;
+  font-size: 26rpx;
+  color: #1e293b;
+}
+
+.cover-title {
+  font-size: 26rpx;
+  color: #64748b;
+  margin: 12rpx 0 10rpx;
+}
+
+.sticker-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.sticker-item {
+  width: 88rpx;
+  height: 88rpx;
+  margin: 0 14rpx 14rpx 0;
+  border-radius: 14rpx;
+  background: #f8fafc;
+  text-align: center;
+  line-height: 88rpx;
+  font-size: 40rpx;
+  border: 2rpx solid transparent;
+}
+
+.sticker-item.active {
+  border-color: #4f46e5;
+  background: #eef2ff;
+}
+
+.color-row {
+  display: flex;
+}
+
+.color-item {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+  border: 4rpx solid transparent;
+  box-sizing: border-box;
+}
+
+.color-item.active {
+  border-color: #4f46e5;
+}
+
+.color-0 {
+  background: #111111;
+}
+
+.color-1 {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.color-1.active {
+  border-color: #4f46e5;
+}
+
+.color-2 {
+  background: #9ca3af;
+}
+
+.process-btn {
+  margin-top: 24rpx;
+}
+
+.result-image {
+  width: 100%;
+  border-radius: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.hidden-canvas {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
+}

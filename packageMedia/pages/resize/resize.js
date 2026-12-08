@@ -1,4 +1,5 @@
 const helper = require('../../utils/canvasHelper.js');
+const secCheck = require('../../../utils/secCheck.js');
 
 const RATIOS = [1, 4 / 3, 16 / 9];
 const MAX_SIDE = 4000;
@@ -24,18 +25,24 @@ Page({
     }
     helper
       .chooseImages(rest)
-      .then((paths) => {
-        const startIndex = this.data.list.length;
-        const items = paths.map((p, i) => ({
-          src: p,
-          name: '图片 ' + (startIndex + i + 1),
-          out: '',
-          sizeLabel: '',
-          dimLabel: ''
-        }));
-        this.setData({ list: this.data.list.concat(items) });
-      })
-      .catch(() => {});
+      .then((paths) =>
+        secCheck.checkImages(paths).then(({ passed, riskyCount }) => {
+          if (riskyCount) wx.showToast({ title: secCheck.RISKY_MESSAGE, icon: 'none' });
+          if (!passed.length) return;
+          const startIndex = this.data.list.length;
+          const items = passed.map((p, i) => ({
+            src: p,
+            name: '图片 ' + (startIndex + i + 1),
+            out: '',
+            sizeLabel: '',
+            dimLabel: ''
+          }));
+          this.setData({ list: this.data.list.concat(items) });
+        })
+      )
+      .catch((err) => {
+        if (err && err.message === 'failed') secCheck.toastError(err);
+      });
   },
 
   onModeChange(e) {
@@ -167,5 +174,9 @@ Page({
         if (err && err.message === 'no-auth') helper.promptAuth();
         else wx.showToast({ title: '保存失败', icon: 'none' });
       });
+  },
+
+  onUnload() {
+    helper.releaseCanvas(this, '#mainCanvas');
   }
 });

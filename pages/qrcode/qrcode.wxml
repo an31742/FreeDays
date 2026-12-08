@@ -1,0 +1,248 @@
+<view class="page">
+  <view class="tabs">
+    <view class="tab {{tab === 0 ? 'active' : ''}}" data-tab="0" bindtap="onTab">生成二维码</view>
+    <view class="tab {{tab === 1 ? 'active' : ''}}" data-tab="1" bindtap="onTab">扫码识别</view>
+  </view>
+
+  <block wx:if="{{tab === 0}}">
+    <view class="section">
+      <view class="form-item">
+        <text class="label">内容类型</text>
+        <picker mode="selector" range="{{typeList}}" value="{{typeIndex}}" bindchange="onTypeChange">
+          <view class="picker">{{typeList[typeIndex]}} ▾</view>
+        </picker>
+      </view>
+
+      <block wx:if="{{typeIndex === 0}}">
+        <view class="form-item">
+          <text class="label">网址</text>
+          <input class="input" value="{{url}}" data-field="url" bindinput="onInput" placeholder="如 example.com" />
+        </view>
+      </block>
+
+      <block wx:elif="{{typeIndex === 1}}">
+        <view class="form-item textarea-item">
+          <text class="label">文本</text>
+          <textarea class="textarea" value="{{text}}" data-field="text" bindinput="onInput" placeholder="输入任意文本" maxlength="500" />
+        </view>
+      </block>
+
+      <block wx:elif="{{typeIndex === 2}}">
+        <view class="form-item">
+          <text class="label">WiFi 名称（SSID）</text>
+          <input class="input" value="{{wifiSsid}}" data-field="wifiSsid" bindinput="onInput" placeholder="如 Home-WiFi" />
+        </view>
+        <view class="form-item">
+          <text class="label">密码</text>
+          <input class="input" value="{{wifiPass}}" data-field="wifiPass" bindinput="onInput" placeholder="无密码可留空" />
+        </view>
+        <view class="form-item">
+          <text class="label">加密方式</text>
+          <picker mode="selector" range="{{wifiEncList}}" value="{{wifiEncIndex}}" bindchange="onWifiEncChange">
+            <view class="picker">{{wifiEncList[wifiEncIndex]}} ▾</view>
+          </picker>
+        </view>
+      </block>
+
+      <block wx:elif="{{typeIndex === 3}}">
+        <view class="form-item">
+          <text class="label">电话号码</text>
+          <input class="input" type="number" value="{{phone}}" data-field="phone" bindinput="onInput" placeholder="如 13800138000" />
+        </view>
+      </block>
+
+      <block wx:elif="{{typeIndex === 4}}">
+        <view class="form-item">
+          <text class="label">接收号码</text>
+          <input class="input" type="number" value="{{smsPhone}}" data-field="smsPhone" bindinput="onInput" placeholder="如 13800138000" />
+        </view>
+        <view class="form-item">
+          <text class="label">短信内容</text>
+          <input class="input" value="{{smsBody}}" data-field="smsBody" bindinput="onInput" placeholder="选填" />
+        </view>
+      </block>
+
+      <block wx:else>
+        <view class="form-item">
+          <text class="label">姓名</text>
+          <input class="input" value="{{vName}}" data-field="vName" bindinput="onInput" placeholder="必填" />
+        </view>
+        <view class="form-item">
+          <text class="label">电话</text>
+          <input class="input" type="number" value="{{vPhone}}" data-field="vPhone" bindinput="onInput" />
+        </view>
+        <view class="form-item">
+          <text class="label">邮箱</text>
+          <input class="input" value="{{vEmail}}" data-field="vEmail" bindinput="onInput" />
+        </view>
+        <view class="form-item">
+          <text class="label">公司</text>
+          <input class="input" value="{{vCompany}}" data-field="vCompany" bindinput="onInput" />
+        </view>
+        <view class="form-item">
+          <text class="label">地址</text>
+          <input class="input" value="{{vAddress}}" data-field="vAddress" bindinput="onInput" />
+        </view>
+      </block>
+    </view>
+
+    <view class="section">
+      <view class="form-item">
+        <text class="label">纠错等级</text>
+        <picker mode="selector" range="{{eclList}}" value="{{eclIndex}}" bindchange="onEclChange">
+          <view class="picker">{{eclList[eclIndex]}} ▾</view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <text class="label">前景色</text>
+        <view class="chips">
+          <view
+            wx:for="{{[0, 1, 2, 3]}}"
+            wx:key="*this"
+            class="color-dot fg-dot-{{item}} {{fgIndex === item ? 'active' : ''}}"
+            data-field="fgIndex"
+            data-index="{{item}}"
+            bindtap="onColorTap"
+          ></view>
+        </view>
+      </view>
+      <view class="form-item">
+        <text class="label">背景色</text>
+        <view class="chips">
+          <view
+            wx:for="{{[0, 1, 2]}}"
+            wx:key="*this"
+            class="color-dot bg-dot-{{item}} {{bgIndex === item ? 'active' : ''}}"
+            data-field="bgIndex"
+            data-index="{{item}}"
+            bindtap="onColorTap"
+          ></view>
+        </view>
+      </view>
+      <view class="form-item">
+        <text class="label">边距（模块）</text>
+        <input class="input" type="number" value="{{margin}}" data-field="margin" bindinput="onInput" placeholder="默认 4" />
+      </view>
+      <view class="form-item">
+        <text class="label">中心 Logo</text>
+        <view class="logo-row">
+          <image wx:if="{{logoPath}}" class="logo-thumb" src="{{logoPath}}" mode="aspectFill" />
+          <text wx:else class="hint">未选择</text>
+          <text class="mini-btn" bindtap="chooseLogo">选择</text>
+          <text wx:if="{{logoPath}}" class="mini-btn danger" bindtap="clearLogo">移除</text>
+        </view>
+      </view>
+      <view class="btn-row">
+        <button class="btn-primary" bindtap="generate" disabled="{{generating}}">生成二维码</button>
+        <button class="btn-secondary" bindtap="saveImage">保存相册</button>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">二维码预览</view>
+      <block wx:if="{{resultPath}}">
+        <image class="qr-preview" src="{{resultPath}}" mode="widthFix" bindtap="previewResult" />
+        <view class="info">{{resultInfo}}</view>
+      </block>
+      <empty-state wx:else icon="🔳" text="填写内容后生成二维码" />
+    </view>
+    <canvas type="2d" id="qrCanvas" class="hidden-canvas"></canvas>
+  </block>
+
+  <block wx:else>
+    <view class="section">
+      <view class="btn-row">
+        <button class="btn-primary" data-camera="1" bindtap="startScan">扫码识别</button>
+        <button class="btn-secondary" data-camera="0" bindtap="startScan">从相册识别</button>
+      </view>
+    </view>
+
+    <view class="section" wx:if="{{scanResult}}">
+      <view class="section-title">识别结果</view>
+      <view class="result-card">
+        <view class="badge">{{scanResult.title}}</view>
+
+        <block wx:if="{{scanResult.type === 'url'}}">
+          <view class="content">{{scanResult.content}}</view>
+          <button class="btn-primary" bindtap="copyContent">复制链接</button>
+        </block>
+
+        <block wx:elif="{{scanResult.type === 'tel'}}">
+          <view class="content">{{scanResult.phone}}</view>
+          <button class="btn-primary" bindtap="callPhone">拨打</button>
+        </block>
+
+        <block wx:elif="{{scanResult.type === 'sms'}}">
+          <view class="content">号码：{{scanResult.phone}}</view>
+          <view class="content" wx:if="{{scanResult.body}}">内容：{{scanResult.body}}</view>
+          <button class="btn-primary" bindtap="sendSms">发送短信</button>
+        </block>
+
+        <block wx:elif="{{scanResult.type === 'wifi'}}">
+          <view class="result-row">
+            <text class="r-label">名称</text>
+            <text class="r-value">{{scanResult.ssid}}</text>
+          </view>
+          <view class="result-row">
+            <text class="r-label">密码</text>
+            <text class="r-value">{{scanResult.password}}</text>
+          </view>
+          <view class="result-row">
+            <text class="r-label">加密</text>
+            <text class="r-value">{{scanResult.enc}}</text>
+          </view>
+          <button class="btn-primary" bindtap="copyContent">复制密码</button>
+        </block>
+
+        <block wx:elif="{{scanResult.type === 'vcard'}}">
+          <view class="result-row">
+            <text class="r-label">姓名</text>
+            <text class="r-value">{{scanResult.name}}</text>
+          </view>
+          <view class="result-row" wx:if="{{scanResult.phone}}">
+            <text class="r-label">电话</text>
+            <text class="r-value">{{scanResult.phone}}</text>
+          </view>
+          <view class="result-row" wx:if="{{scanResult.email}}">
+            <text class="r-label">邮箱</text>
+            <text class="r-value">{{scanResult.email}}</text>
+          </view>
+          <view class="result-row" wx:if="{{scanResult.company}}">
+            <text class="r-label">公司</text>
+            <text class="r-value">{{scanResult.company}}</text>
+          </view>
+          <button class="btn-primary" bindtap="copyContent">复制内容</button>
+        </block>
+
+        <block wx:else>
+          <view class="content">{{scanResult.content}}</view>
+          <button class="btn-primary" bindtap="copyContent">复制</button>
+        </block>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="link" bindtap="toggleHistory">识别记录（{{history.length}}） {{showHistory ? '▲' : '▼'}}</view>
+      <block wx:if="{{showHistory}}">
+        <block wx:if="{{history.length === 0}}">
+          <empty-state icon="🕘" text="暂无识别记录" />
+        </block>
+        <block wx:else>
+          <view class="history-item" wx:for="{{history}}" wx:key="id" data-id="{{item.id}}" bindtap="onHistoryTap">
+            <view class="h-top">
+              <text class="h-type">{{item.title}}</text>
+              <text class="h-time">{{item.timeLabel}}</text>
+            </view>
+            <view class="h-content">{{item.content}}</view>
+          </view>
+          <view class="link danger" bindtap="clearHistory">清空记录</view>
+        </block>
+      </block>
+    </view>
+  </block>
+
+  <view class="section">
+    <view class="section-title">小程序码</view>
+    <empty-state icon="🚧" text="小程序码功能开发中" />
+  </view>
+</view>

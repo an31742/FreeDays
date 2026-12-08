@@ -1,29 +1,47 @@
-/**app.wxss 设计令牌（共享 CSS 变量）+ 通用类**/
+/**app.wxss 设计令牌（扁平化，无阴影/无渐变）+ 通用类**/
 page {
-  /* 品牌色 */
-  --primary: #667eea;
-  --primary-end: #764ba2;
-  /* 收支色 */
-  --income: #2ecc71;
-  --income-deep: #27ae60;
-  --expense: #ff6b6b;
-  --expense-deep: #ff4757;
-  /* 渐变 */
-  --primary-grad: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  --income-grad: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
-  --expense-grad: linear-gradient(135deg, #ff6b6b 0%, #ff4757 100%);
-  /* 文本 */
-  --text-main: #1e293b;
-  --text-sub: #4a5568;
-  --text-muted: #94a3b8;
-  /* 背景 / 卡片 */
-  --bg-page: #f8fafc;
-  --bg-card: #ffffff;
-  --radius-card: 40rpx;
-  --shadow-card: 0 10rpx 30rpx rgba(0, 0, 0, 0.05);
+  /* 配色 */
+  --color-primary: #4A90D9;
+  --color-bg: #F5F7FA;
+  --color-card: #FFFFFF;
+  --color-text-primary: #333333;
+  --color-text-secondary: #999999;
+  --color-danger: #FF6B6B;
+  --color-success: #52C41A;
+  --color-border: #EBEEF5;
+  --color-border-input: #DCDFE6;
 
-  background: var(--bg-page);
-  color: var(--text-main);
+  /* 间距 */
+  --spacing-xs: 8rpx;
+  --spacing-sm: 16rpx;
+  --spacing-md: 24rpx;
+  --spacing-lg: 32rpx;
+
+  /* 圆角 */
+  --radius-sm: 8rpx;
+  --radius-md: 12rpx;
+  --radius-lg: 16rpx;
+
+  /* 旧令牌兼容：全部映射为纯色，渐变/阴影一律降级为纯色或 none */
+  --primary: var(--color-primary);
+  --primary-end: var(--color-primary);
+  --income: var(--color-success);
+  --income-deep: var(--color-success);
+  --expense: var(--color-danger);
+  --expense-deep: var(--color-danger);
+  --primary-grad: var(--color-primary);
+  --income-grad: var(--color-success);
+  --expense-grad: var(--color-danger);
+  --text-main: var(--color-text-primary);
+  --text-sub: var(--color-text-secondary);
+  --text-muted: var(--color-text-secondary);
+  --bg-page: var(--color-bg);
+  --bg-card: var(--color-card);
+  --radius-card: var(--radius-lg);
+  --shadow-card: none;
+
+  background: var(--color-bg);
+  color: var(--color-text-primary);
   font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC',
     'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   font-size: 28rpx;
@@ -31,9 +49,90 @@ page {
 
 /* 通用卡片 */
 .card {
-  background: var(--bg-card);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+  background: var(--color-card);
+  border: 1rpx solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+
+/* 通用按钮 */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  padding: 0 var(--spacing-md);
+  font-size: 28rpx;
+  border-radius: var(--radius-sm);
+  border: none;
+  box-shadow: none;
+}
+
+.btn::after {
+  border: none;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.btn-secondary {
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  border: 1rpx solid var(--color-border-input);
+}
+
+.btn-danger {
+  background: var(--color-danger);
+  color: #FFFFFF;
+}
+
+.btn-primary:active,
+.btn-primary.button-hover {
+  opacity: 0.8;
+}
+
+.btn-secondary:active,
+.btn-secondary.button-hover {
+  opacity: 0.8;
+}
+
+.btn-danger:active,
+.btn-danger.button-hover {
+  opacity: 0.8;
+}
+
+/* 通用表单 */
+.form-label {
+  display: block;
+  font-size: 26rpx;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.form-help {
+  display: block;
+  font-size: 22rpx;
+  color: var(--color-text-secondary);
+}
+
+.form-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 88rpx;
+  padding: 0 var(--spacing-md);
+  background: var(--color-bg);
+  border: 1rpx solid var(--color-border-input);
+  border-radius: var(--radius-sm);
+  font-size: 28rpx;
+  color: var(--color-text-primary);
+  box-shadow: none;
+}
+
+.form-input:focus,
+.form-input.focused {
+  border-color: var(--color-primary);
 }
 
 /* 保留原容器规则（pages/index 覆盖它），勿删 */

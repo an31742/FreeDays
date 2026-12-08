@@ -1,3 +1,10 @@
+const categoryList = [
+  { key: 'calc', name: '计算' },
+  { key: 'image', name: '图片' },
+  { key: 'life', name: '生活' },
+  { key: 'other', name: '其他' }
+];
+
 const cards = [
   {
     id: 'holiday',
@@ -6,6 +13,7 @@ const cards = [
     theme: '#667eea',
     needNet: false,
     subpackage: '',
+    category: 'life',
     defaultVisible: true,
     desc: '距离下一个法定节假日还有几天'
   },
@@ -16,6 +24,7 @@ const cards = [
     theme: '#ff6b6b',
     needNet: false,
     subpackage: 'packageLife',
+    category: 'life',
     defaultVisible: true,
     desc: '随机推荐一道菜，告别选择困难'
   },
@@ -26,7 +35,8 @@ const cards = [
     theme: '#3b82f6',
     needNet: false,
     subpackage: 'packageLife',
-    defaultVisible: false,
+    category: 'calc',
+    defaultVisible: true,
     icon: '🏠',
     pageUrl: '/packageLife/pages/mortgage/mortgage',
     desc: '等额本息/本金月供与提前还款测算'
@@ -38,7 +48,8 @@ const cards = [
     theme: '#14b8a6',
     needNet: false,
     subpackage: 'packageLife',
-    defaultVisible: false,
+    category: 'calc',
+    defaultVisible: true,
     icon: '🧾',
     pageUrl: '/packageLife/pages/tax/tax',
     desc: '2026 税率表，算出实发工资'
@@ -50,7 +61,8 @@ const cards = [
     theme: '#06b6d4',
     needNet: false,
     subpackage: 'packageLife',
-    defaultVisible: false,
+    category: 'calc',
+    defaultVisible: true,
     icon: '📅',
     pageUrl: '/packageLife/pages/date-diff/date-diff',
     desc: '相差多少天，距离某天还有多久'
@@ -62,7 +74,8 @@ const cards = [
     theme: '#6366f1',
     needNet: false,
     subpackage: 'packageLife',
-    defaultVisible: false,
+    category: 'calc',
+    defaultVisible: true,
     icon: '📐',
     pageUrl: '/packageLife/pages/unit-converter/unit-converter',
     desc: '长度重量面积体积温度速度数据'
@@ -74,7 +87,8 @@ const cards = [
     theme: '#22c55e',
     needNet: false,
     subpackage: 'packageLife',
-    defaultVisible: false,
+    category: 'calc',
+    defaultVisible: true,
     icon: '⚖️',
     pageUrl: '/packageLife/pages/bmi/bmi',
     desc: 'BMI 分级 + BMR 基础代谢与建议摄入'
@@ -86,7 +100,8 @@ const cards = [
     theme: '#f59e0b',
     needNet: false,
     subpackage: 'packageLife',
-    defaultVisible: false,
+    category: 'life',
+    defaultVisible: true,
     icon: '👨‍👩‍👧‍👦',
     pageUrl: '/packageLife/pages/relative/relative',
     desc: '关系链查称呼，支持反向查询'
@@ -98,7 +113,8 @@ const cards = [
     theme: '#8b5cf6',
     needNet: false,
     subpackage: 'packageLife',
-    defaultVisible: false,
+    category: 'life',
+    defaultVisible: true,
     icon: '📖',
     pageUrl: '/packageLife/pages/quote/quote',
     desc: '每日一句，可换一条、可收藏'
@@ -110,7 +126,8 @@ const cards = [
     theme: '#3b82f6',
     needNet: false,
     subpackage: 'packageMedia',
-    defaultVisible: false,
+    category: 'image',
+    defaultVisible: true,
     icon: '🪪',
     pageUrl: '/packageMedia/pages/id-photo/id-photo',
     desc: '一寸/二寸排版到 6 寸相纸，可加水印'
@@ -122,7 +139,8 @@ const cards = [
     theme: '#f97316',
     needNet: false,
     subpackage: 'packageMedia',
-    defaultVisible: false,
+    category: 'image',
+    defaultVisible: true,
     icon: '🗜',
     pageUrl: '/packageMedia/pages/compress/compress',
     desc: '批量压缩图片，显示前后体积与压缩率'
@@ -134,7 +152,8 @@ const cards = [
     theme: '#0ea5e9',
     needNet: false,
     subpackage: 'packageMedia',
-    defaultVisible: false,
+    category: 'image',
+    defaultVisible: true,
     icon: '🧵',
     pageUrl: '/packageMedia/pages/long-image/long-image',
     desc: '纵向/横向拼接长图，可调间距与背景色'
@@ -146,7 +165,8 @@ const cards = [
     theme: '#10b981',
     needNet: false,
     subpackage: 'packageMedia',
-    defaultVisible: false,
+    category: 'image',
+    defaultVisible: true,
     icon: '📏',
     pageUrl: '/packageMedia/pages/resize/resize',
     desc: '比例/自定义宽高，裁剪或拉伸批量处理'
@@ -158,7 +178,8 @@ const cards = [
     theme: '#ec4899',
     needNet: false,
     subpackage: 'packageMedia',
-    defaultVisible: false,
+    category: 'image',
+    defaultVisible: true,
     icon: '🔲',
     pageUrl: '/packageMedia/pages/grid-split/grid-split',
     desc: '3×3/2×2/自定义行列切图并批量保存'
@@ -170,10 +191,51 @@ const cards = [
     theme: '#8b5cf6',
     needNet: false,
     subpackage: 'packageMedia',
-    defaultVisible: false,
+    category: 'image',
+    defaultVisible: true,
     icon: '💧',
     pageUrl: '/packageMedia/pages/watermark/watermark',
     desc: '文字/图片水印，九宫格定位、旋转、平铺'
+  },
+  {
+    id: 'qrcode',
+    title: '二维码工具',
+    size: 1,
+    theme: '#0f172a',
+    needNet: false,
+    subpackage: '',
+    category: 'other',
+    defaultVisible: true,
+    icon: '🔳',
+    pageUrl: '/pages/qrcode/qrcode',
+    desc: '生成二维码，支持扫码/相册识别'
+  },
+  {
+    id: 'video-compress',
+    title: '视频压缩',
+    size: 1,
+    theme: '#0d9488',
+    needNet: false,
+    subpackage: 'packageMedia',
+    category: 'other',
+    defaultVisible: true,
+    hidden: true,
+    icon: '🎬',
+    pageUrl: '/packageMedia/pages/video-compress/video-compress',
+    desc: '本机压缩视频，显示体积与压缩率'
+  },
+  {
+    id: 'watermark-remover',
+    title: '去水印',
+    size: 1,
+    theme: '#7c3aed',
+    needNet: false,
+    subpackage: 'packageMedia',
+    category: 'image',
+    defaultVisible: true,
+    icon: '🧽',
+    pageUrl: '/packageMedia/pages/watermark-remover/watermark-remover',
+    desc: '裁剪/模糊/贴纸覆盖本人图片水印'
   }
 ];
 
@@ -181,15 +243,20 @@ const map = {};
 cards.forEach((c) => { map[c.id] = c; });
 
 function getById(id) {
-  return map[id] || null;
+  const card = map[id];
+  return card && !card.hidden ? card : null;
 }
 
 function getDefaultVisible() {
-  return cards.filter((c) => c.defaultVisible).map((c) => c.id);
+  return cards.filter((c) => c.defaultVisible && !c.hidden).map((c) => c.id);
 }
 
 function getAll() {
-  return cards.slice();
+  return cards.filter((c) => !c.hidden);
 }
 
-module.exports = { cards, getById, getDefaultVisible, getAll };
+function getAllCategories() {
+  return categoryList.slice();
+}
+
+module.exports = { cards, getById, getDefaultVisible, getAll, getAllCategories };

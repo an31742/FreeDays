@@ -86,10 +86,16 @@ Page({
         fundPersonal,
         specialDeduct,
         taxable,
+        taxableText: taxable.toFixed(2),
         rate: rate * 100,
         deduct,
+        deductText: deduct.toFixed(2),
         tax,
-        netSalary
+        taxText: tax.toFixed(2),
+        socialText: socialPersonal.toFixed(2),
+        fundText: fundPersonal.toFixed(2),
+        netSalary,
+        netText: netSalary.toFixed(2)
       }
     });
   }

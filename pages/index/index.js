@@ -1,11 +1,17 @@
 const cardRegistry = require('../../config/cardRegistry.js');
 const localStore = require('../../utils/localStore.js');
 
-const LAYOUT_KEY = 'tool_layout_v1';
+const LAYOUT_KEY = 'tool_layout_v2';
+const LAYOUT_VER_KEY = 'tool_layout_ver';
+const REGISTRY_VER = cardRegistry.getAll().length;
 
 Page({
   data: {
     cards: [],
+    displayCards: [],
+    categories: [],
+    activeCategory: 'all',
+    fadeOn: false,
     columns: 3,
     editMode: false,
     showAddPanel: false,
@@ -21,16 +27,18 @@ Page({
   },
 
   onLoad() {
-    wx.loadSubpackage({
-      name: 'packageMedia',
-      fail: () => {}
-    });
+    if (typeof wx.preDownloadSubpackage === 'function') {
+      wx.preDownloadSubpackage({ packageType: 'subPackages', name: 'packageMedia', fail: () => {} });
+    } else if (typeof wx.loadSubpackage === 'function') {
+      wx.loadSubpackage({ name: 'packageMedia', fail: () => {} });
+    }
 
     const sysInfo = wx.getSystemInfoSync();
     const columns = sysInfo.windowWidth < 375 ? 2 : 3;
+    const categories = [{ key: 'all', name: '全部' }].concat(cardRegistry.getAllCategories());
 
+    this.setData({ categories, columns });
     this.loadLayout();
-    this.setData({ columns });
   },
 
   onPullDownRefresh() {
@@ -43,10 +51,19 @@ Page({
     if (!Array.isArray(layout) || layout.length === 0) {
       layout = cardRegistry.getDefaultVisible();
       localStore.set(LAYOUT_KEY, layout);
+    } else if ((localStore.get(LAYOUT_VER_KEY, 0) || 0) < REGISTRY_VER) {
+      const defaults = cardRegistry.getDefaultVisible();
+      const added = defaults.filter((id) => layout.indexOf(id) < 0);
+      if (added.length) {
+        layout = layout.concat(added);
+        localStore.set(LAYOUT_KEY, layout);
+      }
     }
+    localStore.set(LAYOUT_VER_KEY, REGISTRY_VER);
     const existing = layout.filter((id) => cardRegistry.getById(id));
     const cards = existing.map((id) => cardRegistry.getById(id));
     this.setData({ cards });
+    this.syncView();
     this.updateAvailable();
   },
 
@@ -56,15 +73,47 @@ Page({
     this.updateAvailable();
   },
 
+  syncView() {
+    const list = this.data.editMode
+      ? this.data.cards
+      : this.data.cards.filter((c) => this.data.activeCategory === 'all' || c.category === this.data.activeCategory);
+    this.setData({ displayCards: list });
+  },
+
+  playFade() {
+    this.setData({ fadeOn: false });
+    wx.nextTick(() => {
+      this.setData({ fadeOn: true });
+    });
+  },
+
+  switchCategory(e) {
+    if (this.data.editMode) return;
+    const key = e.currentTarget.dataset.key || 'all';
+    if (key === this.data.activeCategory) return;
+    this.setData({ activeCategory: key });
+    this.syncView();
+    this.playFade();
+  },
+
   updateAvailable() {
     const onHome = new Set(this.data.cards.map((c) => c.id));
     const available = cardRegistry.getAll().filter((c) => !onHome.has(c.id));
     this.setData({ availableCards: available });
   },
 
+  onCardTap(e) {
+    if (this.data.editMode || this.data.draggingId) return;
+    const card = cardRegistry.getById(e.currentTarget.dataset.id);
+    if (card && card.pageUrl) {
+      wx.navigateTo({ url: card.pageUrl });
+    }
+  },
+
   onCardLongPress() {
     if (this.data.editMode) return;
-    this.setData({ editMode: true });
+    this.setData({ editMode: true, fadeOn: false });
+    this.syncView();
     if (wx.vibrateShort) {
       wx.vibrateShort({ type: 'light' });
     }
@@ -73,6 +122,8 @@ Page({
   onExitEdit() {
     if (this.data.draggingId) return;
     this.setData({ editMode: false, showAddPanel: false });
+    this.syncView();
+    this.playFade();
   },
 
   onDeleteCard(e) {
@@ -80,6 +131,7 @@ Page({
     const cards = this.data.cards.filter((c) => c.id !== id);
     this.setData({ cards });
     this.saveLayout();
+    this.syncView();
   },
 
   toggleAddPanel() {
@@ -93,6 +145,7 @@ Page({
     const cards = this.data.cards.concat([card]);
     this.setData({ cards, showAddPanel: false });
     this.saveLayout();
+    this.syncView();
   },
 
   onTouchStart(e) {
@@ -158,6 +211,7 @@ Page({
       cards.splice(targetIndex, 0, moved);
       this.setData({ cards });
       this.saveLayout();
+      this.syncView();
     }
 
     this._slotRects = null;

@@ -1,13 +1,65 @@
 .home {
   min-height: 100vh;
-  padding: 24rpx;
+  padding: 0;
   box-sizing: border-box;
-  background: #f8fafc;
+  background: var(--color-bg);
+}
+
+.category-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  background: #FFFFFF;
+  border-bottom: 1rpx solid #EBEEF5;
+  padding: 16rpx 32rpx;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.category-list {
+  display: flex;
+  align-items: center;
+}
+
+.category-item {
+  flex-shrink: 0;
+  padding: 12rpx 24rpx;
+  margin-right: 16rpx;
+  border-radius: 32rpx;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-size: 26rpx;
+  line-height: 1.4;
+}
+
+.category-item:last-child {
+  margin-right: 0;
+}
+
+.category-item.active {
+  background: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.category-placeholder {
+  height: 92rpx;
 }
 
 .grid {
   display: grid;
-  gap: 20rpx;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-lg) var(--spacing-lg);
+}
+
+.fade-in .card-slot {
+  animation: cardFade 200ms ease-in-out both;
+}
+
+@keyframes cardFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .grid.cols-3 {
@@ -20,6 +72,9 @@
 
 .card-slot {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
 }
 
 .size-1 { grid-column: span 1; }
@@ -27,17 +82,27 @@
 .size-3 { grid-column: span 3; }
 
 .slot-hidden {
-  visibility: hidden;
+  background: var(--color-bg);
+  border: 2rpx dashed #C0C4CC;
+  border-radius: var(--radius-lg);
+}
+
+.slot-hidden .card-inner {
+  opacity: 0;
 }
 
 .card-inner {
-  --theme: #667eea;
-  background: var(--theme);
-  border-radius: 28rpx;
-  padding: 24rpx;
-  min-height: 200rpx;
-  color: #fff;
-  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.12);
+  --theme: var(--color-primary);
+  flex: 1;
+  height: 100%;
+  width: 100%;
+  background: var(--color-card);
+  border: 1rpx solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+  min-height: 208rpx;
+  color: var(--color-text-primary);
+  box-shadow: none;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -49,8 +114,8 @@
 
 @keyframes shake {
   0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-1.5deg); }
-  75% { transform: rotate(1.5deg); }
+  25% { transform: rotate(-2deg); }
+  75% { transform: rotate(2deg); }
 }
 
 .card-delete {
@@ -60,24 +125,36 @@
   width: 44rpx;
   height: 44rpx;
   border-radius: 50%;
-  background: #ff4757;
-  color: #fff;
+  background: var(--color-danger);
+  color: #FFFFFF;
   font-size: 36rpx;
   line-height: 40rpx;
   text-align: center;
   z-index: 10;
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.25);
+  box-shadow: none;
 }
 
 .card-title {
-  font-size: 26rpx;
-  opacity: 0.9;
-  margin-bottom: 16rpx;
+  display: flex;
+  align-items: center;
+  font-size: 28rpx;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-sm);
   font-weight: 500;
+}
+
+.card-title::before {
+  content: '';
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  margin-right: 8rpx;
+  background: var(--theme, var(--color-primary));
 }
 
 .card-body {
   flex: 1;
+  min-height: 120rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -88,11 +165,12 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: #fff;
-  padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: #FFFFFF;
+  border-top: 1rpx solid var(--color-border);
+  padding: 20rpx var(--spacing-lg) calc(20rpx + env(safe-area-inset-bottom));
   display: flex;
-  gap: 20rpx;
-  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.08);
+  gap: var(--spacing-sm);
+  box-shadow: none;
   z-index: 50;
 }
 
@@ -101,19 +179,25 @@
   flex: 1;
   text-align: center;
   padding: 22rpx;
-  border-radius: 44rpx;
+  border-radius: var(--radius-sm);
   font-size: 28rpx;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .add-btn {
-  background: #f0f2f5;
-  color: #1e293b;
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  border: 1rpx solid var(--color-border-input);
 }
 
 .done-btn {
-  background: #667eea;
-  color: #fff;
+  background: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.add-btn:active,
+.done-btn:active {
+  opacity: 0.8;
 }
 
 .add-mask {
@@ -127,40 +211,43 @@
 
 .add-panel {
   width: 100%;
-  background: #fff;
-  border-radius: 32rpx 32rpx 0 0;
-  padding: 32rpx;
+  background: #FFFFFF;
+  border-top: 1rpx solid var(--color-border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: var(--spacing-lg);
   max-height: 70vh;
   overflow-y: auto;
   box-sizing: border-box;
+  box-shadow: none;
 }
 
 .add-panel-title {
   font-size: 32rpx;
-  font-weight: 700;
-  margin-bottom: 24rpx;
+  font-weight: 600;
+  margin-bottom: var(--spacing-md);
   text-align: center;
-  color: #1e293b;
+  color: var(--color-text-primary);
 }
 
 .add-card-item {
-  --theme: #667eea;
-  background: var(--theme);
-  border-radius: 24rpx;
-  padding: 28rpx;
-  margin-bottom: 20rpx;
-  color: #fff;
+  background: var(--color-bg);
+  border: 1rpx solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-sm);
+  color: var(--color-text-primary);
+  box-shadow: none;
 }
 
 .add-card-name {
-  font-size: 30rpx;
-  font-weight: 600;
+  font-size: 28rpx;
+  font-weight: 500;
 }
 
 .add-card-desc {
   font-size: 24rpx;
-  opacity: 0.85;
-  margin-top: 8rpx;
+  color: var(--color-text-secondary);
+  margin-top: var(--spacing-xs);
 }
 
 .drag-overlay {

@@ -1,4 +1,5 @@
 const helper = require('../../utils/canvasHelper.js');
+const secCheck = require('../../../utils/secCheck.js');
 
 const MAX_COUNT = 20;
 const MAX_SIDE = 8000;
@@ -32,11 +33,17 @@ Page({
     }
     helper
       .chooseImages(Math.min(rest, 9))
-      .then((paths) => {
-        const list = this.data.list.concat(paths.map((p) => ({ path: p })));
-        this.setData({ list, resultPath: '' });
-      })
-      .catch(() => {});
+      .then((paths) =>
+        secCheck.checkImages(paths).then(({ passed, riskyCount }) => {
+          if (riskyCount) wx.showToast({ title: secCheck.RISKY_MESSAGE, icon: 'none' });
+          if (!passed.length) return;
+          const list = this.data.list.concat(passed.map((p) => ({ path: p })));
+          this.setData({ list, resultPath: '' });
+        })
+      )
+      .catch((err) => {
+        if (err && err.message === 'failed') secCheck.toastError(err);
+      });
   },
 
   onDirectionChange(e) {
@@ -193,5 +200,9 @@ Page({
         if (err && err.message === 'no-auth') helper.promptAuth();
         else wx.showToast({ title: '保存失败', icon: 'none' });
       });
+  },
+
+  onUnload() {
+    helper.releaseCanvas(this, '#mainCanvas');
   }
 });

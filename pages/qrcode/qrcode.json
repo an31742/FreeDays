@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "二维码工具",
+  "usingComponents": {
+    "empty-state": "/components/empty-state/empty-state"
+  }
+}

@@ -1,0 +1,110 @@
+<view class="top-banner">视频全程在本机处理，不会上传</view>
+
+<view class="page with-banner">
+  <block wx:if="{{!supported}}">
+    <view class="section">
+      <empty-state icon="🎬" text="当前环境不支持视频压缩，请在手机上使用" />
+    </view>
+  </block>
+
+  <block wx:elif="{{isPC}}">
+    <view class="section">
+      <empty-state icon="💻" text="PC 端不支持视频压缩，请在手机上使用" />
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="section">
+      <view class="section-title">选择视频</view>
+      <view wx:if="{{!videoPath}}" class="uploader" bindtap="chooseVideo">
+        <text class="uploader-icon">＋</text>
+        <text class="uploader-text">从相册或相机选择视频（最长 10 分钟）</text>
+      </view>
+      <block wx:else>
+        <view class="result-row">
+          <text class="r-label">原始体积</text>
+          <text class="r-value">{{originSizeText}}</text>
+        </view>
+        <view class="result-row" wx:if="{{videoInfo}}">
+          <text class="r-label">分辨率</text>
+          <text class="r-value">{{videoInfo.resolutionText}}</text>
+        </view>
+        <view class="result-row" wx:if="{{videoInfo}}">
+          <text class="r-label">码率</text>
+          <text class="r-value">{{videoInfo.bitrateText}}</text>
+        </view>
+        <view class="result-row" wx:if="{{videoInfo}}">
+          <text class="r-label">时长</text>
+          <text class="r-value">{{videoInfo.durationText}}</text>
+        </view>
+        <view class="link" bindtap="chooseVideo">重新选择</view>
+      </block>
+    </view>
+
+    <view class="section">
+      <view class="section-title">压缩模式</view>
+      <view class="mode-switch">
+        <view class="mode-item {{mode === 0 ? 'active' : ''}}" data-mode="0" bindtap="onModeTap">快速模式</view>
+        <view class="mode-item {{mode === 1 ? 'active' : ''}}" data-mode="1" bindtap="onModeTap">自定义模式</view>
+      </view>
+
+      <view class="form-item {{mode === 1 ? 'dim' : ''}}">
+        <text class="label">画质档位</text>
+        <picker mode="selector" range="{{qualityList}}" value="{{qualityIndex}}" disabled="{{mode === 1}}" bindchange="onQualityChange">
+          <view class="picker">{{qualityList[qualityIndex]}} ▾</view>
+        </picker>
+      </view>
+
+      <view class="form-item {{mode === 0 ? 'dim' : ''}}">
+        <text class="label">码率（kbps）</text>
+        <input class="input" type="number" value="{{bitrate}}" data-field="bitrate" disabled="{{mode === 0}}" bindinput="onInput" />
+      </view>
+      <view class="form-item {{mode === 0 ? 'dim' : ''}}">
+        <text class="label">帧率（fps）</text>
+        <input class="input" type="number" value="{{fps}}" data-field="fps" disabled="{{mode === 0}}" bindinput="onInput" />
+      </view>
+      <view class="form-item slider-item {{mode === 0 ? 'dim' : ''}}">
+        <text class="label">分辨率比例</text>
+        <view class="slider-wrap">
+          <slider
+            min="10"
+            max="100"
+            step="5"
+            value="{{resolution}}"
+            disabled="{{mode === 0}}"
+            activeColor="#667eea"
+            block-size="20"
+            bindchange="onResolutionChange"
+          />
+          <text class="slider-value">{{resolution}}%</text>
+        </view>
+      </view>
+      <view class="hint">快速模式使用 quality，自定义模式使用码率/帧率/分辨率，两者不会同时生效</view>
+
+      <button class="btn-primary" bindtap="compress" disabled="{{processing}}">开始压缩</button>
+    </view>
+
+    <view class="section">
+      <view class="section-title">压缩结果</view>
+      <block wx:if="{{result}}">
+        <view class="result-row">
+          <text class="r-label">压缩前</text>
+          <text class="r-value">{{result.originText}}</text>
+        </view>
+        <view class="result-row">
+          <text class="r-label">压缩后</text>
+          <text class="r-value">{{result.newText}}</text>
+        </view>
+        <view class="result-row highlight">
+          <text class="r-label">压缩率</text>
+          <text class="r-value">{{result.ratioText}}%</text>
+        </view>
+        <view class="btn-row">
+          <button class="btn-secondary" bindtap="previewResult">预览</button>
+          <button class="btn-primary" bindtap="saveResult">保存到相册</button>
+        </view>
+      </block>
+      <empty-state wx:else icon="📉" text="压缩完成后显示体积对比" />
+    </view>
+  </block>
+</view>

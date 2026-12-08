@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "去水印",
+  "usingComponents": {
+    "empty-state": "/components/empty-state/empty-state"
+  }
+}

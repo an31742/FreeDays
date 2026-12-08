@@ -1,4 +1,5 @@
 const localStore = require('../../../utils/localStore.js');
+const track = require('../../../utils/track.js');
 const { QUOTES } = require('../../data/quotes.js');
 
 const KEY_DATE = 'quote_date_v1';
@@ -110,6 +111,7 @@ Page({
       });
     }
     localStore.set(KEY_FAV, favList);
+    if (exists === -1) track.track('tool_save', { toolId: 'quote' });
     this.setData({
       favList,
       isFav: exists === -1

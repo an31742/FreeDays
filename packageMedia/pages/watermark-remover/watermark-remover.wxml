@@ -1,0 +1,93 @@
+<view class="page">
+  <view class="section compliance">
+    <view class="notice">仅支持处理您本人拥有或有权处理的图片</view>
+    <view class="agree-row" bindtap="onAgreeChange">
+      <view class="checkbox {{agreed ? 'checked' : ''}}">{{agreed ? '✓' : ''}}</view>
+      <text class="agree-text">我确认拥有该图片的处理权</text>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">选择图片</view>
+    <view class="btn-row">
+      <button class="btn-secondary" bindtap="chooseImage">从相册选择</button>
+      <button class="btn-secondary" bindtap="resetSelection" disabled="{{!hasImage}}">重置选区</button>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">框选水印区域</view>
+    <empty-state wx:if="{{!hasImage}}" icon="🖼" text="选择图片后拖拽框选需要处理的位置" />
+    <view class="canvas-wrap {{hasImage ? '' : 'zero'}}">
+      <canvas
+        type="2d"
+        id="editCanvas"
+        class="edit-canvas"
+        style="width:{{canvasW}}px;height:{{canvasH}}px"
+        bindtouchstart="onTouchStart"
+        bindtouchmove="onTouchMove"
+        bindtouchend="onTouchEnd"
+      ></canvas>
+    </view>
+    <view class="hint" wx:if="{{hasImage}}">拖拽空白处重新框选，拖动选区内部可移动，拖动四角圆点可调整大小</view>
+    <canvas type="2d" id="workCanvas" class="hidden-canvas"></canvas>
+  </view>
+
+  <view class="section">
+    <view class="section-title">处理方式</view>
+    <view class="mode-switch">
+      <view
+        wx:for="{{modes}}"
+        wx:key="*this"
+        class="mode-item {{mode === index ? 'active' : ''}}"
+        data-mode="{{index}}"
+        bindtap="onModeTap"
+      >{{item}}</view>
+    </view>
+
+    <view class="form-item" wx:if="{{mode === 1}}">
+      <text class="label">模糊半径</text>
+      <view class="slider-wrap">
+        <slider min="2" max="30" step="1" value="{{blurRadius}}" activeColor="#667eea" block-size="20" bindchange="onBlurChange" />
+        <text class="slider-value">{{blurRadius}}</text>
+      </view>
+    </view>
+
+    <block wx:if="{{mode === 2}}">
+      <view class="cover-title">贴纸</view>
+      <view class="sticker-grid">
+        <view
+          wx:for="{{stickers}}"
+          wx:key="*this"
+          class="sticker-item {{coverType === 'emoji' && coverIndex === index ? 'active' : ''}}"
+          data-index="{{index}}"
+          bindtap="onStickerTap"
+        >{{item}}</view>
+      </view>
+      <view class="cover-title">纯色块</view>
+      <view class="color-row">
+        <view
+          wx:for="{{colors}}"
+          wx:key="*this"
+          class="color-item color-{{index}} {{coverType === 'color' && coverIndex === index ? 'active' : ''}}"
+          data-index="{{index}}"
+          bindtap="onColorTap"
+        ></view>
+      </view>
+    </block>
+
+    <button class="btn-primary process-btn" bindtap="process" disabled="{{!agreed || !hasImage || processing}}">
+      开始处理
+    </button>
+    <view class="hint" wx:if="{{!agreed}}">请先勾选「我确认拥有该图片的处理权」</view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">处理结果</view>
+    <block wx:if="{{resultPath}}">
+      <image class="result-image" src="{{resultPath}}" mode="widthFix" bindtap="previewResult" />
+      <button class="btn-primary" bindtap="saveResult">保存到相册</button>
+    </block>
+    <empty-state wx:else icon="✨" text="处理完成后展示结果" />
+  </view>
+</view>

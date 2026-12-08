@@ -1,17 +1,26 @@
 .tool-card {
   width: 100%;
-  text-align: center;
-  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--color-text-primary);
 }
 
 .tool-icon {
-  font-size: 56rpx;
+  width: 96rpx;
+  height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--theme, var(--color-bg));
+  border-radius: var(--radius-md);
+  font-size: 48rpx;
   line-height: 1;
+  box-shadow: none;
 }
 
 .tool-name {
-  font-size: 26rpx;
-  margin-top: 12rpx;
-  font-weight: 600;
-  opacity: 0.95;
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  margin-top: var(--spacing-xs);
 }
