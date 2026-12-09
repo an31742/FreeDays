@@ -225,7 +225,7 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: '假期个人生活',
+      title: '闲日工具盒 · 实用小工具',
       path: '/pages/index/index',
       imageUrl: '/pages/image/basicprofile.jpeg'
     };
@@ -233,7 +233,7 @@ Page({
 
   onShareTimeline() {
     return {
-      title: '假期个人生活'
+      title: '闲日工具盒 · 实用小工具'
     };
   }
 });

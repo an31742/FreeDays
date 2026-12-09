@@ -1,6 +1,6 @@
 const categoryList = [
   { key: 'calc', name: '计算' },
-  { key: 'image', name: '图片' },
+  { key: 'image', name: '修图' },
   { key: 'life', name: '生活' },
   { key: 'other', name: '其他' }
 ];
@@ -12,10 +12,11 @@ const cards = [
     size: 1,
     theme: '#667eea',
     needNet: false,
-    subpackage: '',
+    subpackage: 'packageLife',
     category: 'life',
     defaultVisible: true,
-    desc: '距离下一个法定节假日还有几天'
+    pageUrl: '/packageLife/pages/holidays/holidays',
+    desc: '2027 年假期倒计时一览'
   },
   {
     id: 'food',

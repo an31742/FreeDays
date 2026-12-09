@@ -6,9 +6,9 @@
 
 ## 一、项目概览
 
-- **项目名称**：FreeDays（微信小程序）
+- **项目名称**：闲日工具盒（内部代号 FreeDays，微信小程序）
 - **AppID**：wx37031fe607647fa3
-- **核心功能**：① 假期生活（节日倒计时）② 记账本（本地优先架构，离线可用）
+- **核心功能**：① 首页工具盒（节日倒计时 + 18 个实用工具）② 记账本（本地优先架构，离线可用）
 - **技术栈**：原生微信小程序（WXML / WXSS / JS），无第三方框架
 - **后端**：next-api（本地端口 9527），体验/正式版部署在 nextvite.vercel.app
 - **架构风格**：本地优先（Local-First）+ 后台增量同步（LWW 最后写入者胜）
@@ -94,7 +94,8 @@
 
 | 页面 | 路径 | 功能 |
 |---|---|---|
-| 假期生活 | `pages/index/index` | 节日倒计时（API `/festivals`，失败用硬编码兜底），每分钟更新 |
+| 首页（工具盒） | `pages/index/index` | 节日倒计时（本地数据 `data/holidays.js`，离线可用）+ 工具卡片网格 |
+| 全年假期 | `packageLife/pages/holidays/holidays` | 2027 年法定节假日倒计时一览（本地数据 `data/holidays.js`，离线可用） |
 | 记账本 | `pages/accounting/accounting` | 当月收支统计卡 + 最近 10 条交易 + 快速记账入口 + 查询面板 |
 | 记账详情 | `pages/accounting-detail/accounting-detail` | add/edit/view 模式，保存先写本地再 sync.sync()，删除走软删除 |
 | 账单列表 | `pages/transaction-list/transaction-list` | 月/年切换，统计 + 分类排行 + 年度趋势柱状图，本地分页 |

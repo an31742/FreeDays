@@ -2,7 +2,7 @@
 // API 请求工具。对外保持 get / post / put / delete / login / wxLogin / checkLoginStatus /
 // autoLogin / setToken / getToken / clearToken / triggerRelogin 接口不变，
 // 并维持响应信封契约 { code, message, data?, error?, details?, timestamp }（code===200 成功，401 未授权），
-// 保证 pages/index 的 get('/festivals') 无需改动。
+// 保证既有页面的请求调用无需改动。
 //
 // 相比旧版：
 //   - 401 并发只触发一次重新登录（loginLock + 防抖），不 toast 轰炸

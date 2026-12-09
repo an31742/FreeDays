@@ -15,6 +15,25 @@
   overflow: hidden;
 }
 
+.food-name.rolling {
+  animation: foodRoll 120ms linear infinite;
+}
+
+@keyframes foodRoll {
+  0% { transform: translateY(10rpx); opacity: 0.4; }
+  100% { transform: translateY(-10rpx); opacity: 1; }
+}
+
+.food-name.pop {
+  animation: foodPop 420ms cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+@keyframes foodPop {
+  0% { transform: scale(0.7); opacity: 0; }
+  55% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
 .food-hint {
   font-size: 22rpx;
   color: var(--color-text-secondary);

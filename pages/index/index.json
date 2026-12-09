@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "假期生活",
+  "navigationBarTitleText": "闲日工具盒",
   "enablePullDownRefresh": true,
   "usingComponents": {
     "card-holiday": "/components/card-holiday/card-holiday",

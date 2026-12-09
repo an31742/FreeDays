@@ -23,8 +23,3 @@
   font-weight: 500;
   color: var(--color-text-primary);
 }
-
-.holiday-loading {
-  font-size: 28rpx;
-  color: var(--color-text-secondary);
-}

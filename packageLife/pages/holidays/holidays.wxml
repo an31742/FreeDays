@@ -1,0 +1,39 @@
+<view class="page">
+  <view class="hero" wx:if="{{next}}">
+    <view class="hero-label">距离 {{next.name}}</view>
+    <view class="hero-days"><text class="hero-num">{{next.daysLeft}}</text> 天</view>
+    <view class="hero-date">{{next.dateText}}</view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">{{year}} 年假期</view>
+    <view class="list">
+      <view
+        wx:for="{{list}}"
+        wx:key="date"
+        class="item {{item.isNext ? 'current' : ''}} {{item.isPast ? 'past' : ''}}"
+      >
+        <view class="item-left">
+          <view class="item-name">
+            {{item.name}}
+            <text wx:if="{{item.isNext}}" class="tag">下一个</text>
+          </view>
+          <view class="item-meta">{{item.meta}}</view>
+        </view>
+        <view class="item-right">
+          <block wx:if="{{item.daysLeft > 0}}">
+            <text class="item-days">{{item.daysLeft}}</text>
+            <text class="item-unit">天后</text>
+          </block>
+          <block wx:elif="{{item.daysLeft === 0}}">
+            <text class="item-today">就是今天</text>
+          </block>
+          <block wx:else>
+            <text class="item-past-text">已过</text>
+          </block>
+        </view>
+      </view>
+    </view>
+    <view class="tip">放假安排依据国办发明电〔2026〕10 号，如有调整以官方通知为准</view>
+  </view>
+</view>

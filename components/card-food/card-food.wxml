@@ -1,4 +1,4 @@
 <view class="food-card" bindtap="roll">
-  <view class="food-name">{{food}}</view>
-  <view class="food-hint">👆 换一个</view>
+  <view class="food-name {{rolling ? 'rolling' : ''}} {{pop ? 'pop' : ''}}">{{food}}</view>
+  <view class="food-hint">🎲 点击换一道</view>
 </view>

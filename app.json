@@ -15,7 +15,7 @@
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "假期生活"
+        "text": "工具盒"
       },
       {
         "pagePath": "pages/accounting/accounting",
@@ -25,7 +25,7 @@
   },
   "window": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "假期生活",
+    "navigationBarTitleText": "闲日工具盒",
     "navigationBarBackgroundColor": "#ffffff"
   },
   "style": "v2",
@@ -57,6 +57,7 @@
       "root": "packageLife",
       "name": "packageLife",
       "pages": [
+        "pages/holidays/holidays",
         "pages/mortgage/mortgage",
         "pages/tax/tax",
         "pages/date-diff/date-diff",
