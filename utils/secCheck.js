@@ -3,7 +3,9 @@ const apiConfig = require('../config/api.js');
 
 const RISKY_MESSAGE = '所发布内容含违规信息';
 const FAILED_MESSAGE = '内容检测失败，请稍后重试';
-const MAX_BYTES = 1024 * 1024;
+const LIMIT_BYTES = 1024 * 1024;
+const TARGET_BYTES = 400 * 1024;
+const CONCURRENCY = 3;
 const REQUEST_TIMEOUT = 30000;
 const CACHE_MAX = 50;
 
@@ -53,21 +55,36 @@ function compressOnce(path, quality) {
 }
 
 function shrinkToLimit(path, size) {
-  if (size > 0 && size <= MAX_BYTES) return Promise.resolve(path);
-  const qualities = [60, 30, 10];
+  // 原图（相册常为数 MB）直接上传会非常慢，先压到 400KB 左右再送检
+  if (size > 0 && size <= TARGET_BYTES) return Promise.resolve(path);
+  // compressImage 的 quality 仅对 jpg 生效，png 在 1MB 内直接送检，避免无意义的压缩
+  if (size > 0 && size <= LIMIT_BYTES && /\.png$/i.test(path)) return Promise.resolve(path);
+
+  const qualities = [25, 12];
+  let best = path;
+  let bestSize = size;
   let index = 0;
+
   const step = () => {
-    if (index >= qualities.length) return Promise.resolve('');
+    if (index >= qualities.length) {
+      return Promise.resolve(bestSize <= LIMIT_BYTES ? best : '');
+    }
     const quality = qualities[index];
     index += 1;
     return compressOnce(path, quality).then((next) => {
       if (!next) return step();
       return fileInfo(next).then((info) => {
-        if (info.size && info.size <= MAX_BYTES) return next;
+        const nextSize = info.size || 0;
+        if (nextSize && nextSize < bestSize) {
+          best = next;
+          bestSize = nextSize;
+        }
+        if (nextSize && nextSize <= TARGET_BYTES) return next;
         return step();
       });
     });
   };
+
   return step();
 }
 
@@ -133,34 +150,50 @@ function checkImages(paths) {
   const list = (paths || []).slice();
   if (!list.length) return Promise.resolve({ passed: [], riskyCount: 0 });
 
+  const results = new Array(list.length);
+  let cursor = 0;
+  let done = 0;
+  let riskyCount = 0;
+  let aborted = false;
+
   wx.showLoading({ title: '内容检测中', mask: true });
 
-  const passed = [];
-  let riskyCount = 0;
-  let index = 0;
-
-  const step = () => {
-    if (index >= list.length) return Promise.resolve({ passed, riskyCount });
-    const path = list[index];
-    index += 1;
-    return checkImage(path)
+  const worker = () => {
+    if (aborted || cursor >= list.length) return Promise.resolve();
+    const current = cursor;
+    cursor += 1;
+    return checkImage(list[current])
       .then(() => {
-        passed.push(path);
-        return step();
+        results[current] = true;
       })
       .catch((err) => {
         if (err && err.message === 'risky') {
+          results[current] = false;
           riskyCount += 1;
-          return step();
+          return;
         }
+        aborted = true;
         throw err;
+      })
+      .then(() => {
+        if (aborted) return;
+        done += 1;
+        wx.showLoading({ title: '内容检测 ' + done + '/' + list.length, mask: true });
+        return worker();
       });
   };
 
-  return step()
-    .then((result) => {
+  const size = Math.min(CONCURRENCY, list.length);
+  const workers = [];
+  for (let i = 0; i < size; i += 1) {
+    workers.push(worker());
+  }
+
+  return Promise.all(workers)
+    .then(() => {
+      const passed = list.filter((path, i) => results[i]);
       wx.hideLoading();
-      return result;
+      return { passed, riskyCount };
     })
     .catch((err) => {
       wx.hideLoading();
