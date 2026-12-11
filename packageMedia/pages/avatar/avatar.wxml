@@ -1,0 +1,72 @@
+<view class="page">
+  <view class="section preview-section">
+    <view class="canvas-wrap">
+      <canvas
+        type="2d"
+        id="avatarCanvas"
+        class="avatar-canvas"
+        style="width:{{previewSize}}px;height:{{previewSize}}px"
+      ></canvas>
+    </view>
+    <view class="hint center">随机一套搭配，或按下面的分类自己调</view>
+    <canvas type="2d" id="exportCanvas" class="hidden-canvas"></canvas>
+  </view>
+
+  <view class="section">
+    <view class="section-title">头像形状</view>
+    <view class="chips">
+      <view
+        wx:for="{{shapeList}}"
+        wx:key="id"
+        class="chip {{shape === index ? 'active' : ''}}"
+        data-index="{{index}}"
+        bindtap="onShapeTap"
+      >{{item.name}}</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">背景色</view>
+    <view class="color-row">
+      <view
+        wx:for="{{bgColors}}"
+        wx:key="*this"
+        class="color-item {{bg === index ? 'active' : ''}}"
+        style="background:{{item}}"
+        data-index="{{index}}"
+        bindtap="onBgTap"
+      ></view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="group-tabs">
+      <view
+        wx:for="{{groups}}"
+        wx:key="key"
+        class="group-tab {{activeGroup === index ? 'active' : ''}}"
+        data-index="{{index}}"
+        bindtap="onGroupTap"
+      >{{item.name}}</view>
+    </view>
+    <view class="option-list">
+      <view
+        wx:for="{{options}}"
+        wx:key="id"
+        class="option-item {{activeValue === index ? 'active' : ''}}"
+        data-index="{{index}}"
+        bindtap="onOptionTap"
+      >{{item.name}}</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="btn-row">
+      <view class="mini-btn {{canUndo ? '' : 'disabled'}}" bindtap="undo">撤销</view>
+      <view class="mini-btn {{canRedo ? '' : 'disabled'}}" bindtap="redo">重做</view>
+      <view class="mini-btn random" bindtap="randomize">🎲 随机一下</view>
+    </view>
+    <button class="btn-primary save-btn" bindtap="save" disabled="{{saving}}">保存到头像相册</button>
+    <view class="hint">导出 1024×1024 PNG，圆形/圆角形状的四个角为透明</view>
+  </view>
+</view>

@@ -237,6 +237,19 @@ const cards = [
     icon: '🧽',
     pageUrl: '/packageMedia/pages/watermark-remover/watermark-remover',
     desc: '裁剪/模糊/贴纸覆盖本人图片水印'
+  },
+  {
+    id: 'avatar',
+    title: '头像生成',
+    size: 1,
+    theme: '#f472b6',
+    needNet: false,
+    subpackage: 'packageMedia',
+    category: 'image',
+    defaultVisible: true,
+    icon: '🧑‍🎨',
+    pageUrl: '/packageMedia/pages/avatar/avatar',
+    desc: '拼发型表情配饰，一键导出头像'
   }
 ];
 

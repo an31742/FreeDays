@@ -50,7 +50,8 @@
         "pages/grid-split/grid-split",
         "pages/watermark/watermark",
         "pages/video-compress/video-compress",
-        "pages/watermark-remover/watermark-remover"
+        "pages/watermark-remover/watermark-remover",
+        "pages/avatar/avatar"
       ]
     },
     {
