@@ -1,0 +1,80 @@
+<view class="page">
+  <view class="card intro-card">
+    <view class="card-title">什么是 GI（升糖指数）</view>
+    <view class="intro-text">GI 反映食物升高血糖的速度。数值越高，餐后血糖波动越大；日常控糖建议多选低 GI 食物。</view>
+    <view class="level-row">
+      <view class="level-item"><view class="level-chip high">高GI</view><text class="level-desc">&gt; 70</text></view>
+      <view class="level-item"><view class="level-chip medium">中GI</view><text class="level-desc">56 - 69</text></view>
+      <view class="level-item"><view class="level-chip low">低GI</view><text class="level-desc">&lt; 56</text></view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">食物 GI 查询</view>
+    <view class="search-row">
+      <input
+        class="search-input"
+        placeholder="输入食物名称，如：米饭、苹果"
+        placeholder-class="search-placeholder"
+        value="{{keyword}}"
+        confirm-type="search"
+        bindinput="onKeywordInput"
+      />
+      <view class="clear-btn" wx:if="{{keyword}}" bindtap="onClearKeyword">×</view>
+    </view>
+    <view class="quick-row">
+      <view
+        class="quick-chip"
+        wx:for="{{quickNames}}"
+        wx:key="*this"
+        data-name="{{item}}"
+        bindtap="onQuickTap"
+      >{{item}}</view>
+    </view>
+
+    <view class="result-list" wx:if="{{results.length}}">
+      <view class="gi-result" wx:for="{{results}}" wx:key="id">
+        <text class="gi-name">{{item.name}}</text>
+        <text class="gi-cat">{{item.categoryName}}</text>
+        <text class="gi-value">GI {{item.giText}}</text>
+        <view class="gi-tag {{item.levelCls}}">{{item.levelLabel}}</view>
+      </view>
+    </view>
+    <view class="empty-tip" wx:if="{{keyword && !results.length}}">没有找到相关食物，换个名称试试</view>
+    <view class="empty-tip" wx:if="{{!keyword}}">输入食物名称或点上方快捷词，查看它的 GI 值与升糖等级</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">推荐低 GI 食谱</view>
+    <view class="plan-meta">
+      <text>每日目标热量：{{plan.targetText}} kcal</text>
+    </view>
+    <view class="meal-block" wx:for="{{plan.meals}}" wx:key="key" wx:for-item="meal">
+      <view class="meal-head">
+        <text class="meal-name">{{meal.name}}</text>
+        <text class="meal-total">{{meal.total}} kcal</text>
+      </view>
+      <view class="dish-item" wx:for="{{meal.items}}" wx:key="foodId" wx:for-item="dish" wx:for-index="dishIndex">
+        <view class="dish-main">
+          <text class="dish-name">{{dish.name}}</text>
+          <text class="dish-sub">{{dish.grams}}g · {{dish.calories}} kcal</text>
+        </view>
+        <view class="dish-gi">
+          <text class="warn-icon" wx:if="{{dish.warn}}">⚠</text>
+          <text class="gi-num {{dish.levelCls}}">GI {{dish.giText}}</text>
+          <view class="gi-tag {{dish.levelCls}}">{{dish.levelLabel}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{plan.tips.length}}">
+    <view class="card-title">控糖饮食建议</view>
+    <view class="tip-item" wx:for="{{plan.tips}}" wx:key="*this">
+      <text class="tip-dot">·</text>
+      <text class="tip-text">{{item}}</text>
+    </view>
+  </view>
+
+  <view class="disclaimer">本工具仅供参考，糖尿病饮食请遵医嘱</view>
+</view>

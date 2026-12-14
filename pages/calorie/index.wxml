@@ -1,0 +1,116 @@
+<view class="page">
+  <view class="card search-card">
+    <view class="search-row">
+      <input
+        class="search-input"
+        placeholder="搜索食物，如：米饭、鸡胸肉、西兰花"
+        placeholder-class="search-placeholder"
+        value="{{query}}"
+        confirm-type="search"
+        bindinput="onQueryInput"
+      />
+      <view class="clear-btn" wx:if="{{query}}" bindtap="onClear">×</view>
+    </view>
+    <view class="dropdown" wx:if="{{matches.length}}">
+      <view
+        class="drop-item"
+        wx:for="{{matches}}"
+        wx:key="id"
+        data-index="{{index}}"
+        bindtap="onPick"
+      >
+        <text class="drop-name">{{item.name}}</text>
+        <text class="drop-cat">{{item.categoryName}}</text>
+        <text class="drop-kcal">{{item.calories}} kcal/100g</text>
+      </view>
+    </view>
+    <view class="empty-tip" wx:if="{{query && !matches.length && !selected}}">没有找到相关食物，换个名称试试</view>
+  </view>
+
+  <view class="card selected-card" wx:if="{{selected}}">
+    <view class="food-head">
+      <view>
+        <view class="food-name">{{selected.name}}</view>
+        <view class="food-sub">{{selected.categoryName}} · 每 100g 热量</view>
+      </view>
+      <view class="food-per">{{selected.calories}}<text class="unit"> kcal</text></view>
+    </view>
+
+    <view class="weight-row">
+      <text class="weight-label">重量</text>
+      <text class="weight-value">{{gramsText}} g</text>
+    </view>
+    <slider
+      min="10"
+      max="500"
+      step="10"
+      value="{{grams}}"
+      activeColor="#4A90D9"
+      backgroundColor="#EBEEF5"
+      block-size="20"
+      bindchange="onSlide"
+      bindchanging="onSlide"
+    />
+    <view class="weight-input-row">
+      <input
+        class="grams-input"
+        type="number"
+        value="{{gramsText}}"
+        bindinput="onGramsInput"
+        bindblur="onGramsBlur"
+      />
+      <text class="grams-unit">g（10-500g）</text>
+    </view>
+
+    <view class="nutri-list">
+      <view class="nutri-item">
+        <text class="nutri-value primary">{{nutrition.calories}}</text>
+        <text class="nutri-label">热量 kcal</text>
+      </view>
+      <view class="nutri-item">
+        <text class="nutri-value">{{nutrition.protein}}g</text>
+        <text class="nutri-label">蛋白质</text>
+      </view>
+      <view class="nutri-item">
+        <text class="nutri-value">{{nutrition.fat}}g</text>
+        <text class="nutri-label">脂肪</text>
+      </view>
+      <view class="nutri-item">
+        <text class="nutri-value">{{nutrition.carb}}g</text>
+        <text class="nutri-label">碳水</text>
+      </view>
+    </view>
+
+    <button class="btn btn-primary add-btn" bindtap="addRecord">加入今日记录</button>
+  </view>
+
+  <view class="card record-card">
+    <view class="card-title">今日记录</view>
+    <view class="empty-tip" wx:if="{{!records.length}}">还没有记录，选个食物加进来吧</view>
+    <view wx:else>
+      <view class="record-item {{swipedIndex === index ? 'open' : ''}}" wx:for="{{records}}" wx:key="uid">
+        <view class="record-delete" data-index="{{index}}" bindtap="onDeleteRecord">删除</view>
+        <view
+          class="record-content"
+          data-index="{{index}}"
+          bindtouchstart="onRecordTouchStart"
+          bindtouchmove="onRecordTouchMove"
+          bindtouchend="onRecordTouchEnd"
+          bindtap="onRecordTap"
+        >
+          <view class="record-main">
+            <text class="record-name">{{item.name}}</text>
+            <text class="record-grams">{{item.grams}}g</text>
+          </view>
+          <text class="record-kcal">{{item.calories}} kcal</text>
+        </view>
+      </view>
+    </view>
+    <view class="total-row">
+      <text class="total-label">今日总热量</text>
+      <text class="total-value">{{totalCalories}}<text class="total-unit"> kcal</text></text>
+    </view>
+  </view>
+
+  <view class="foot-tip">数据为常见食物估算值，实际以包装标签或营养师建议为准</view>
+</view>

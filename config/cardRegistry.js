@@ -250,6 +250,45 @@ const cards = [
     icon: '🧑‍🎨',
     pageUrl: '/packageMedia/pages/avatar/avatar',
     desc: '拼发型表情配饰，一键导出头像'
+  },
+  {
+    id: 'calorie',
+    title: '卡路里计算',
+    size: 1,
+    theme: '#f97316',
+    needNet: false,
+    subpackage: '',
+    category: 'life',
+    defaultVisible: true,
+    icon: '🔥',
+    pageUrl: '/pages/calorie/index',
+    desc: '查食物热量，记录今天吃了多少'
+  },
+  {
+    id: 'bmi-meal',
+    title: 'BMI食谱',
+    size: 1,
+    theme: '#22c55e',
+    needNet: false,
+    subpackage: '',
+    category: 'life',
+    defaultVisible: true,
+    icon: '🥗',
+    pageUrl: '/pages/bmi-meal/index',
+    desc: '按 BMI 区间推荐一日三餐与营养占比'
+  },
+  {
+    id: 'gi-meal',
+    title: '血糖食谱',
+    size: 1,
+    theme: '#0ea5e9',
+    needNet: false,
+    subpackage: '',
+    category: 'life',
+    defaultVisible: true,
+    icon: '🩸',
+    pageUrl: '/pages/gi-meal/index',
+    desc: '查食物 GI 等级，推荐低 GI 三餐'
   }
 ];
 

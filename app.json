@@ -5,7 +5,10 @@
     "pages/accounting-detail/accounting-detail",
     "pages/transaction-list/transaction-list",
     "pages/query-result/query-result",
-    "pages/qrcode/qrcode"
+    "pages/qrcode/qrcode",
+    "pages/calorie/index",
+    "pages/bmi-meal/index",
+    "pages/gi-meal/index"
   ],
   "tabBar": {
     "color": "#666666",

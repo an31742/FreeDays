@@ -1,0 +1,108 @@
+<view class="page">
+  <view class="card">
+    <view class="card-title">输入身材数据</view>
+    <view class="form-row">
+      <text class="form-row-label">身高（cm）</text>
+      <input
+        class="input"
+        type="digit"
+        placeholder="如 170"
+        placeholder-class="input-placeholder"
+        value="{{height}}"
+        data-field="height"
+        bindinput="onInput"
+      />
+    </view>
+    <view class="form-row">
+      <text class="form-row-label">体重（kg）</text>
+      <input
+        class="input"
+        type="digit"
+        placeholder="如 65"
+        placeholder-class="input-placeholder"
+        value="{{weight}}"
+        data-field="weight"
+        bindinput="onInput"
+      />
+    </view>
+    <button class="btn btn-primary calc-btn" bindtap="calcBMI">计算 BMI</button>
+  </view>
+
+  <block wx:if="{{result}}">
+    <view class="card result-card">
+      <view class="bmi-line">
+        <text class="bmi-num">{{result.bmi}}</text>
+        <view class="badge {{result.cls}}">{{result.levelName}}</view>
+      </view>
+      <view class="bmi-range">BMI 参考区间：{{result.rangeText}}</view>
+      <view class="target-row">
+        <view class="target-item">
+          <text class="target-label">每日目标热量</text>
+          <text class="target-val">{{result.targetText}} kcal</text>
+        </view>
+        <view class="target-item right">
+          <text class="target-label">推荐供能比</text>
+          <text class="target-val small">{{result.macroText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">推荐食谱</view>
+      <view class="meal-tabs">
+        <view
+          wx:for="{{mealTabs}}"
+          wx:key="key"
+          class="meal-tab {{activeMeal === item.key ? 'active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onMealTap"
+        >{{item.name}}</view>
+      </view>
+      <view class="dish-list">
+        <view class="dish-item" wx:for="{{currentMeal.items}}" wx:key="foodId">
+          <text class="dish-name">{{item.name}}</text>
+          <text class="dish-grams">{{item.grams}}g</text>
+          <text class="dish-kcal">{{item.calories}} kcal</text>
+        </view>
+      </view>
+      <view class="meal-total">
+        <text class="meal-total-label">本餐合计</text>
+        <text class="meal-total-val">{{currentMeal.total}} kcal</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">全天汇总</view>
+      <view class="summary">
+        <canvas
+          type="2d"
+          id="macroPie"
+          class="pie-canvas"
+          style="width:{{pieSize}}px;height:{{pieSize}}px"
+        ></canvas>
+        <view class="summary-info">
+          <view class="summary-total">
+            <text class="summary-total-label">全天总热量</text>
+            <text class="summary-total-val">{{result.dayTotal}} kcal</text>
+          </view>
+          <view class="legend" wx:for="{{result.pie}}" wx:key="key">
+            <view class="legend-dot" style="background:{{item.color}}"></view>
+            <text class="legend-name">{{item.name}}</text>
+            <text class="legend-pct">{{item.pct}}%</text>
+            <text class="legend-grams">{{item.grams}}g</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">饮食建议</view>
+      <view class="tip-item" wx:for="{{result.tips}}" wx:key="*this">
+        <text class="tip-dot">·</text>
+        <text class="tip-text">{{item}}</text>
+      </view>
+    </view>
+  </block>
+
+  <view class="foot-tip">食谱与热量为估算值，特殊人群请咨询医生或营养师</view>
+</view>
